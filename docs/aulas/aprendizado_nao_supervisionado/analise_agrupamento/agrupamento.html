@@ -587,8 +587,14 @@ x_i
 <p>A qualidade de um agrupamento é medida pela proximidade das observações em relação ao centróide do seu grupo.</p>
 </section><section class="slide level2">
 <img data-src="../../..\images/aprendNsuper/agrup10.png" style="width:100.0%" class="r-stretch"></section><section id="variabilidade-dentro-de-um-grupo" class="slide level2"><h2>Variabilidade dentro de um grupo</h2>
-<p>Considere um grupo <span class="math inline">\(C_k\)</span>.</p>
-<p>Cada observação possui uma distância até o centróide <span class="math inline">\(\mu_k\)</span>.</p>
+<p>Considere um grupo</p>
+<p><span class="math display">\[
+C_k
+\]</span></p>
+<p>Cada observação possui uma distância até o centróide</p>
+<p><span class="math display">\[
+\mu_k
+\]</span></p>
 <p>Essas distâncias medem o espalhamento interno do grupo.</p>
 <p>Quanto menores forem essas distâncias, mais compacto será o agrupamento.</p>
 </section><section id="soma-dos-quadrados-intra-grupos" class="slide level2"><h2>Soma dos Quadrados Intra-Grupos</h2>
@@ -2134,7 +2140,7 @@ w_{ij}(x_i-x_j)^2
 </div>
 </div>
 </section><section class="slide level2">
-<img data-src="../../..\images/aprendNsuper/espectral08.svg" style="width:100.0%" class="r-stretch"></section><section id="algoritmo-do-agrupamento-espectral" class="slide level2"><h2>Algoritmo do Agrupamento Espectral</h2>
+<img data-src="../../..\images/aprendNsuper/espectral08.png" style="width:100.0%" class="r-stretch"></section><section id="algoritmo-do-agrupamento-espectral" class="slide level2"><h2>Algoritmo do Agrupamento Espectral</h2>
 <p>O Agrupamento Espectral transforma os dados para um novo espaço definido pelos autovetores da matriz Laplaciana e, nesse novo espaço, aplica um algoritmo tradicional de agrupamento.<br><br></p>
 <h3 id="etapas-do-algoritmo">Etapas do algoritmo</h3>
 <ol type="1">

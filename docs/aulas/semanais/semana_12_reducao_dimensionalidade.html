@@ -6,26 +6,20 @@
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.10.19">
-
-  <title>EST335 - Métodos Estatísticos para Machine Learning – Parte II : Aprendizado Não Supervisionado</title>
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
-  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reset.css">
-  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reveal.css">
-  <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-0815c480559380816a4d1ea211a47e91.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.29">
+<title>EST335 - Métodos Estatísticos para Machine Learning – Parte II : Aprendizado Não Supervisionado</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../../site_libs/revealjs/dist/reveal.css">
+<style>
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -53,14 +47,14 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-e3584fe18f7174561249ea4f3abf481e.css">
-  <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
-  <link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
-  <link href="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
-  <link href="../../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
-  <link href="../../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
-  <link href="../../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
-  <style type="text/css">
+<link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-bb85671dd8bf4f0cdf853a171698be81.css">
+<link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
     .reveal div.sourceCode {
       margin: 0;
       overflow: auto;
@@ -155,16 +149,13 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background-image="../../images/back.png" data-background-opacity="0.3" data-background-size="cover" class="quarto-title-block center">
-  <h1 class="title">Parte II : Aprendizado Não Supervisionado</h1>
+<section id="title-slide" data-background-image="../../images/back.png" data-background-opacity="0.3" data-background-size="cover" class="quarto-title-block center"><h1 class="title">Parte II : Aprendizado Não Supervisionado</h1>
   <p class="subtitle"><span class="custom-subtitle">Redução de Dimensionalidade e Mudança de Representação</span></p>
 
 <div class="quarto-title-authors">
 </div>
 
-</section>
-<section id="parte-ii-aprendizado-não-supervisionado" class="slide level2">
-<h2>Parte II — Aprendizado não supervisionado</h2>
+</section><section id="parte-ii-aprendizado-não-supervisionado" class="slide level2"><h2>Parte II — Aprendizado não supervisionado</h2>
 <p>Até agora, utilizamos uma resposta <span class="math inline">\(Y\)</span> para orientar o aprendizado</p>
 <p>Em aprendizado não supervisionado, observamos apenas</p>
 <p><span class="math display">\[
@@ -175,21 +166,18 @@
 }
 \]</span></p>
 <p>e procuramos descobrir estrutura nos próprios dados</p>
-</section>
-<section id="o-primeiro-problema" class="slide level2">
-<h2>O primeiro problema</h2>
+</section><section id="o-primeiro-problema" class="slide level2"><h2>O primeiro problema</h2>
 <p>Quando <span class="math inline">\(p\)</span> é grande:</p>
 <ul>
 <li>visualizar os dados torna-se difícil</li>
 <li>distâncias podem perder poder discriminatório</li>
 <li>variáveis podem conter informação redundante</li>
 <li>modelos podem se tornar computacionalmente caros</li>
-<li>a estrutura relevante pode viver em dimensão muito menor que <span class="math inline">\(p\)</span></li>
+<li>a estrutura relevante pode viver em dimensão muito menor que <span class="math inline">\(p\)</span>
+</li>
 </ul>
 <p>Isso motiva a <strong>redução de dimensionalidade</strong></p>
-</section>
-<section id="redução-ou-nova-representação" class="slide level2">
-<h2>Redução ou nova representação?</h2>
+</section><section id="redução-ou-nova-representação" class="slide level2"><h2>Redução ou nova representação?</h2>
 <p>Queremos transformar</p>
 <p><span class="math display">\[
 \mathbf x\in\mathbb R^p
@@ -205,14 +193,9 @@ T(\mathbf x)
 }
 \]</span></p>
 <p>preservando, tanto quanto possível, a estrutura relevante dos dados</p>
-</section>
-<section>
-<section id="análise-de-componentes-principais-pca" class="title-slide slide level1 center">
-<h1>Análise de Componentes Principais (PCA)</h1>
+</section><section><section id="análise-de-componentes-principais-pca" class="title-slide slide level1 center"><h1>Análise de Componentes Principais (PCA)</h1>
 
-</section>
-<section id="pca-como-transformação" class="slide level2">
-<h2>PCA como transformação</h2>
+</section><section id="pca-como-transformação" class="slide level2"><h2>PCA como transformação</h2>
 <p>Considere dados centrados</p>
 <p><span class="math display">\[
 \mathbf x_i\in\mathbb R^p
@@ -232,9 +215,7 @@ W_q
 W_q^t\mathbf x_i
 }
 \]</span></p>
-</section>
-<section id="critério-da-primeira-componente" class="slide level2">
-<h2>Critério da primeira componente</h2>
+</section><section id="critério-da-primeira-componente" class="slide level2"><h2>Critério da primeira componente</h2>
 <p>A primeira direção resolve</p>
 <p><span class="math display">\[
 \boxed{
@@ -246,13 +227,9 @@ W_q^t\mathbf x_i
 }
 \]</span></p>
 <p>As demais componentes maximizam variância sob restrições de ortogonalidade</p>
-</section>
-<section id="visualização-geométrica" class="slide level2">
-<h2>Visualização geométrica</h2>
+</section><section id="visualização-geométrica" class="slide level2"><h2>Visualização geométrica</h2>
 
-<img data-src="semana_12_reducao_dimensionalidade_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:70.0%"></section>
-<section id="reconstrução" class="slide level2">
-<h2>Reconstrução</h2>
+<img data-src="semana_12_reducao_dimensionalidade_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:70.0%"></section><section id="reconstrução" class="slide level2"><h2>Reconstrução</h2>
 <p>Se mantivermos apenas <span class="math inline">\(q\)</span> componentes, podemos reconstruir aproximadamente</p>
 <p><span class="math display">\[
 \boxed{
@@ -265,14 +242,9 @@ W_qW_q^t\mathbf x_i
 \]</span></p>
 <p>para dados centrados</p>
 <p>A informação descartada aparece como erro de reconstrução</p>
-</section></section>
-<section>
-<section id="limitações-da-pca" class="title-slide slide level1 center">
-<h1>Limitações da PCA</h1>
+</section></section><section><section id="limitações-da-pca" class="title-slide slide level1 center"><h1>Limitações da PCA</h1>
 
-</section>
-<section id="a-hipótese-geométrica-implícita" class="slide level2">
-<h2>A hipótese geométrica implícita</h2>
+</section><section id="a-hipótese-geométrica-implícita" class="slide level2"><h2>A hipótese geométrica implícita</h2>
 <p>PCA procura um subespaço <strong>linear</strong></p>
 <p><span class="math display">\[
 \boxed{
@@ -280,9 +252,7 @@ W_qW_q^t\mathbf x_i
 }
 \]</span></p>
 <p>Isso funciona muito bem quando a estrutura relevante pode ser representada aproximadamente por uma combinação linear das variáveis</p>
-</section>
-<section id="e-se-a-estrutura-for-curva" class="slide level2">
-<h2>E se a estrutura for curva?</h2>
+</section><section id="e-se-a-estrutura-for-curva" class="slide level2"><h2>E se a estrutura for curva?</h2>
 <p>Imagine observações próximas de uma variedade não linear</p>
 <p>Uma projeção linear pode:</p>
 <ul>
@@ -292,17 +262,9 @@ W_qW_q^t\mathbf x_i
 <li>não revelar a geometria intrínseca</li>
 </ul>
 <p>Precisamos de representações mais flexíveis</p>
-</section>
-<section class="slide level2">
+</section><section class="slide level2"></section></section><section><section id="kernel-pca" class="title-slide slide level1 center"><h1>Kernel PCA</h1>
 
-</section></section>
-<section>
-<section id="kernel-pca" class="title-slide slide level1 center">
-<h1>Kernel PCA</h1>
-
-</section>
-<section id="a-ideia" class="slide level2">
-<h2>A ideia</h2>
+</section><section id="a-ideia" class="slide level2"><h2>A ideia</h2>
 <p>Primeiro transformamos implicitamente os dados</p>
 <p><span class="math display">\[
 \mathbf x
@@ -318,9 +280,7 @@ W_qW_q^t\mathbf x_i
 \text{PCA em }\mathcal H
 }
 \]</span></p>
-</section>
-<section id="kernel-trick" class="slide level2">
-<h2>Kernel trick</h2>
+</section><section id="kernel-trick" class="slide level2"><h2>Kernel trick</h2>
 <p>Usamos apenas produtos internos</p>
 <p><span class="math display">\[
 \boxed{
@@ -333,9 +293,7 @@ K(\mathbf x_i,\mathbf x_j)
 }
 \]</span></p>
 <p>Assim, a transformação <span class="math inline">\(\phi\)</span> não precisa ser construída explicitamente</p>
-</section>
-<section id="matriz-de-kernel" class="slide level2">
-<h2>Matriz de kernel</h2>
+</section><section id="matriz-de-kernel" class="slide level2"><h2>Matriz de kernel</h2>
 <p>Construímos</p>
 <p><span class="math display">\[
 \boxed{
@@ -349,9 +307,7 @@ K(\mathbf x_i,\mathbf x_j)
 K\in\mathbb R^{n\times n}
 \]</span></p>
 <p>Antes da decomposição espectral, a matriz deve ser centrada no espaço de características</p>
-</section>
-<section id="centralização" class="slide level2">
-<h2>Centralização</h2>
+</section><section id="centralização" class="slide level2"><h2>Centralização</h2>
 <p>Defina</p>
 <p><span class="math display">\[
 H
@@ -366,9 +322,7 @@ K_c
 HKH
 }
 \]</span></p>
-</section>
-<section id="componentes-na-kernel-pca" class="slide level2">
-<h2>Componentes na Kernel PCA</h2>
+</section><section id="componentes-na-kernel-pca" class="slide level2"><h2>Componentes na Kernel PCA</h2>
 <p>Resolvemos</p>
 <p><span class="math display">\[
 \boxed{
@@ -378,17 +332,13 @@ K_c\boldsymbol\alpha_j
 }
 \]</span></p>
 <p>Os autovetores da matriz de kernel determinam as direções principais no espaço de características</p>
-</section>
-<section id="pca-versus-kernel-pca" class="slide level2">
-<h2>PCA versus Kernel PCA</h2>
+</section><section id="pca-versus-kernel-pca" class="slide level2"><h2>PCA versus Kernel PCA</h2>
 <table class="caption-top">
-<thead>
-<tr class="header">
+<thead><tr class="header">
 <th>Aspecto</th>
 <th>PCA</th>
 <th>Kernel PCA</th>
-</tr>
-</thead>
+</tr></thead>
 <tbody>
 <tr class="odd">
 <td>representação</td>
@@ -407,8 +357,10 @@ K_c\boldsymbol\alpha_j
 </tr>
 <tr class="even">
 <td>hiperparâmetros</td>
-<td>principalmente <span class="math inline">\(q\)</span></td>
-<td>kernel, parâmetros e <span class="math inline">\(q\)</span></td>
+<td>principalmente <span class="math inline">\(q\)</span>
+</td>
+<td>kernel, parâmetros e <span class="math inline">\(q\)</span>
+</td>
 </tr>
 <tr class="odd">
 <td>interpretação</td>
@@ -416,18 +368,9 @@ K_c\boldsymbol\alpha_j
 <td>mais difícil</td>
 </tr>
 </tbody>
-</table>
-</section>
-<section class="slide level2">
+</table></section><section class="slide level2"></section></section><section><section id="projeções-aleatórias" class="title-slide slide level1 center"><h1>Projeções Aleatórias</h1>
 
-</section></section>
-<section>
-<section id="projeções-aleatórias" class="title-slide slide level1 center">
-<h1>Projeções Aleatórias</h1>
-
-</section>
-<section id="outra-filosofia" class="slide level2">
-<h2>Outra filosofia</h2>
+</section><section id="outra-filosofia" class="slide level2"><h2>Outra filosofia</h2>
 <p>PCA <strong>aprende</strong> uma projeção a partir dos dados</p>
 <p>Projeções aleatórias escolhem uma transformação aleatória</p>
 <p><span class="math display">\[
@@ -445,9 +388,7 @@ A\in\mathbb R^{p\times q}
 <p><span class="math display">\[
 q\ll p
 \]</span></p>
-</section>
-<section id="preservação-aproximada" class="slide level2">
-<h2>Preservação aproximada</h2>
+</section><section id="preservação-aproximada" class="slide level2"><h2>Preservação aproximada</h2>
 <p>Para <span class="math inline">\(0&lt;\varepsilon&lt;1\)</span>, queremos aproximadamente</p>
 <p><span class="math display">\[
 \boxed{
@@ -461,9 +402,7 @@ q\ll p
 }
 \]</span></p>
 <p>para os pares de observações de interesse</p>
-</section>
-<section id="dimensão-necessária" class="slide level2">
-<h2>Dimensão necessária</h2>
+</section><section id="dimensão-necessária" class="slide level2"><h2>Dimensão necessária</h2>
 <p>O resultado de Johnson–Lindenstrauss mostra, em essência, que podemos usar uma dimensão da ordem de</p>
 <p><span class="math display">\[
 \boxed{
@@ -475,9 +414,7 @@ O\left(
 }
 \]</span></p>
 <p>sem depender diretamente da dimensão original <span class="math inline">\(p\)</span></p>
-</section>
-<section id="a-projeção-não-é-ajustada" class="slide level2">
-<h2>A projeção não é ajustada</h2>
+</section><section id="a-projeção-não-é-ajustada" class="slide level2"><h2>A projeção não é ajustada</h2>
 <p>Essa é a diferença conceitual fundamental</p>
 <h3 id="pca">PCA</h3>
 <p><span class="math display">\[
@@ -496,17 +433,13 @@ A\sim\text{distribuição apropriada}
 }
 \]</span></p>
 <p>Não há decomposição espectral dos dados para aprender <span class="math inline">\(A\)</span></p>
-</section>
-<section id="pca-projeção-aleatória" class="slide level2">
-<h2>PCA × Projeção Aleatória</h2>
+</section><section id="pca-projeção-aleatória" class="slide level2"><h2>PCA × Projeção Aleatória</h2>
 <table class="caption-top">
-<thead>
-<tr class="header">
+<thead><tr class="header">
 <th></th>
 <th>PCA</th>
 <th>Projeção aleatória</th>
-</tr>
-</thead>
+</tr></thead>
 <tbody>
 <tr class="odd">
 <td>usa os dados para escolher a projeção</td>
@@ -534,10 +467,7 @@ A\sim\text{distribuição apropriada}
 <td>distâncias aproximadamente</td>
 </tr>
 </tbody>
-</table>
-</section>
-<section id="síntese-do-encontro-12.1" class="slide level2">
-<h2>Síntese do Encontro 12.1</h2>
+</table></section><section id="síntese-do-encontro-12.1" class="slide level2"><h2>Síntese do Encontro 12.1</h2>
 <p>Temos três ideias distintas</p>
 <p><span class="math display">\[
 \boxed{
@@ -554,14 +484,9 @@ A\sim\text{distribuição apropriada}
 \text{RP: projetar aleatoriamente preservando geometria aproximadamente}
 }
 \]</span></p>
-</section></section>
-<section>
-<section id="encontro-12.2-autoencoders" class="title-slide slide level1 center">
-<h1>Encontro 12.2 — Autoencoders</h1>
+</section></section><section><section id="encontro-12.2-autoencoders" class="title-slide slide level1 center"><h1>Encontro 12.2 — Autoencoders</h1>
 
-</section>
-<section id="a-ideia-do-autoencoder" class="slide level2">
-<h2>A ideia do autoencoder</h2>
+</section><section id="a-ideia-do-autoencoder" class="slide level2"><h2>A ideia do autoencoder</h2>
 <p>Usamos a própria entrada como alvo</p>
 <p><span class="math display">\[
 \boxed{
@@ -576,9 +501,7 @@ A\sim\text{distribuição apropriada}
 <p><span class="math display">\[
 \mathbf z
 \]</span></p>
-</section>
-<section id="duas-partes" class="slide level2">
-<h2>Duas partes</h2>
+</section><section id="duas-partes" class="slide level2"><h2>Duas partes</h2>
 <h3 id="encoder">Encoder</h3>
 <p><span class="math display">\[
 \boxed{
@@ -604,9 +527,7 @@ g_{\theta}
 f_{\beta}(\mathbf x)
 \right)
 \]</span></p>
-</section>
-<section id="o-gargalo" class="slide level2">
-<h2>O gargalo</h2>
+</section><section id="o-gargalo" class="slide level2"><h2>O gargalo</h2>
 <p>Se</p>
 <p><span class="math display">\[
 \mathbf x\in\mathbb R^p
@@ -620,9 +541,7 @@ f_{\beta}(\mathbf x)
 \]</span></p>
 <p>a rede precisa comprimir a informação relevante para reconstruir a entrada</p>
 <p>Essa camada é chamada de <strong>bottleneck</strong></p>
-</section>
-<section id="arquitetura-conceitual" class="slide level2">
-<h2>Arquitetura conceitual</h2>
+</section><section id="arquitetura-conceitual" class="slide level2"><h2>Arquitetura conceitual</h2>
 <p><span class="math display">\[
 \boxed{
 \underbrace{\mathbf x}_{p}
@@ -640,17 +559,9 @@ f_{\beta}(\mathbf x)
 <p><span class="math display">\[
 q&lt;p
 \]</span></p>
-</section>
-<section class="slide level2">
+</section><section class="slide level2"></section></section><section><section id="função-de-perda" class="title-slide slide level1 center"><h1>Função de perda</h1>
 
-</section></section>
-<section>
-<section id="função-de-perda" class="title-slide slide level1 center">
-<h1>Função de perda</h1>
-
-</section>
-<section id="erro-de-reconstrução" class="slide level2">
-<h2>Erro de reconstrução</h2>
+</section><section id="erro-de-reconstrução" class="slide level2"><h2>Erro de reconstrução</h2>
 <p>Para covariáveis quantitativas, podemos usar</p>
 <p><span class="math display">\[
 \boxed{
@@ -669,9 +580,7 @@ f_{\beta}(\mathbf x_i)
 }
 \]</span></p>
 <p>O alvo da rede é a própria observação <span class="math inline">\(\mathbf x_i\)</span></p>
-</section>
-<section id="treinamento" class="slide level2">
-<h2>Treinamento</h2>
+</section><section id="treinamento" class="slide level2"><h2>Treinamento</h2>
 <p>O processo continua sendo</p>
 <p><span class="math display">\[
 \boxed{
@@ -685,28 +594,19 @@ f_{\beta}(\mathbf x_i)
 }
 \]</span></p>
 <p>Não precisamos de um novo algoritmo de treinamento</p>
-</section>
-<section class="slide level2">
+</section><section class="slide level2"></section></section><section><section id="autoencoder-e-pca" class="title-slide slide level1 center"><h1>Autoencoder e PCA</h1>
 
-</section></section>
-<section>
-<section id="autoencoder-e-pca" class="title-slide slide level1 center">
-<h1>Autoencoder e PCA</h1>
-
-</section>
-<section id="uma-conexão-importante" class="slide level2">
-<h2>Uma conexão importante</h2>
+</section><section id="uma-conexão-importante" class="slide level2"><h2>Uma conexão importante</h2>
 <p>Considere um autoencoder com:</p>
 <ul>
 <li>uma única camada de bottleneck</li>
 <li>ativações lineares</li>
 <li>perda quadrática</li>
-<li>dimensão latente <span class="math inline">\(q&lt;p\)</span></li>
+<li>dimensão latente <span class="math inline">\(q&lt;p\)</span>
+</li>
 </ul>
 <p>Nesse caso, o subespaço ótimo recuperado está relacionado ao subespaço principal da PCA</p>
-</section>
-<section id="pca-pode-ser-vista-como-referência-linear" class="slide level2">
-<h2>PCA pode ser vista como referência linear</h2>
+</section><section id="pca-pode-ser-vista-como-referência-linear" class="slide level2"><h2>PCA pode ser vista como referência linear</h2>
 <h3 id="pca-1">PCA</h3>
 <p><span class="math display">\[
 \mathbf z
@@ -720,9 +620,7 @@ W^t\mathbf x
 f_{\beta}(\mathbf x)
 \]</span></p>
 <p>Se <span class="math inline">\(f_\beta\)</span> é não linear, a representação pode ser muito mais flexível</p>
-</section>
-<section id="onde-surge-a-não-linearidade" class="slide level2">
-<h2>Onde surge a não linearidade?</h2>
+</section><section id="onde-surge-a-não-linearidade" class="slide level2"><h2>Onde surge a não linearidade?</h2>
 <p>Nas funções de ativação</p>
 <p><span class="math display">\[
 x_j^{l+1}
@@ -738,17 +636,9 @@ f(z_j^{l+1})
 }
 \]</span></p>
 <p>não precisa ser uma projeção linear</p>
-</section>
-<section class="slide level2">
+</section><section class="slide level2"></section></section><section><section id="comparação-dos-quatro-métodos" class="title-slide slide level1 center"><h1>Comparação dos quatro métodos</h1>
 
-</section></section>
-<section>
-<section id="comparação-dos-quatro-métodos" class="title-slide slide level1 center">
-<h1>Comparação dos quatro métodos</h1>
-
-</section>
-<section id="visão-geral" class="slide level2">
-<h2>Visão geral</h2>
+</section><section id="visão-geral" class="slide level2"><h2>Visão geral</h2>
 <table class="caption-top" style="width:100%;">
 <colgroup>
 <col style="width: 21%">
@@ -756,14 +646,12 @@ f(z_j^{l+1})
 <col style="width: 28%">
 <col style="width: 28%">
 </colgroup>
-<thead>
-<tr class="header">
+<thead><tr class="header">
 <th>Método</th>
 <th>Transformação</th>
 <th style="text-align: right;">Aprende com os dados?</th>
 <th style="text-align: right;">Pode ser não linear?</th>
-</tr>
-</thead>
+</tr></thead>
 <tbody>
 <tr class="odd">
 <td>PCA</td>
@@ -790,18 +678,9 @@ f(z_j^{l+1})
 <td style="text-align: right;">sim</td>
 </tr>
 </tbody>
-</table>
-</section>
-<section class="slide level2">
+</table></section><section class="slide level2"></section></section><section><section id="como-avaliar-sem-uma-resposta-y" class="title-slide slide level1 center"><h1>Como avaliar sem uma resposta <span class="math inline">\(Y\)</span>?</h1>
 
-</section></section>
-<section>
-<section id="como-avaliar-sem-uma-resposta-y" class="title-slide slide level1 center">
-<h1>Como avaliar sem uma resposta <span class="math inline">\(Y\)</span>?</h1>
-
-</section>
-<section id="critérios-dependem-do-objetivo" class="slide level2">
-<h2>Critérios dependem do objetivo</h2>
+</section><section id="critérios-dependem-do-objetivo" class="slide level2"><h2>Critérios dependem do objetivo</h2>
 <p>Podemos avaliar uma representação por:</p>
 <ul>
 <li>variância explicada</li>
@@ -815,9 +694,7 @@ f(z_j^{l+1})
 \text{não existe uma única métrica universal para representação}
 }
 \]</span> # Síntese da Semana 12</p>
-</section>
-<section id="uma-visão-unificadora" class="slide level2">
-<h2>Uma visão unificadora</h2>
+</section><section id="uma-visão-unificadora" class="slide level2"><h2>Uma visão unificadora</h2>
 <p>Todos procuram construir</p>
 <p><span class="math display">\[
 \boxed{
@@ -832,13 +709,8 @@ T:\mathbb R^p\rightarrow\mathbb R^q
 \text{como construir }T
 }
 \]</span></p>
-</section>
-<section id="próxima-semana" class="slide level2">
-<h2>Próxima semana</h2>
-</section></section>
-<section>
-<section id="análise-de-agrupamento" class="title-slide slide level1 center">
-<h1>Análise de Agrupamento</h1>
+</section><section id="próxima-semana" class="slide level2"><h2>Próxima semana</h2>
+</section></section><section><section id="análise-de-agrupamento" class="title-slide slide level1 center"><h1>Análise de Agrupamento</h1>
 <p>Como K-means e métodos hierárquicos já foram estudados em Estatística Multivariada, eles serão retomados de forma crítica e breve</p>
 <p>O conteúdo novo receberá maior atenção:</p>
 <p><span class="math display">\[
@@ -847,40 +719,21 @@ T:\mathbb R^p\rightarrow\mathbb R^q
 }
 \]</span></p>
 <p>e sua relação com similaridades, grafos e decomposição espectral</p>
-</section>
-<section id="referências" class="slide level2 smaller scrollable" data-visibility="uncounted">
-<h2>Referências</h2>
+</section><section id="referências" class="slide level2 smaller scrollable" data-visibility="uncounted"><h2>Referências</h2>
 <div id="refs" role="list">
 
 </div>
 
 
 </section></section>
-    </div>
+</div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
 <p>EST335 — Semana 12</p>
 </div>
 </div></div>
 
-  <script>window.backupDefine = window.define; window.define = undefined;</script>
-  <script src="../../site_libs/revealjs/dist/reveal.js"></script>
-  <!-- reveal.js plugins -->
-  <script src="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
-  <script src="../../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
-  <script src="../../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
-  <script src="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
-  <script src="../../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
-  <script src="../../site_libs/revealjs/plugin/quarto-support/support.js"></script>
-  
-
-  <script src="../../site_libs/revealjs/plugin/notes/notes.js"></script>
-  <script src="../../site_libs/revealjs/plugin/search/search.js"></script>
-  <script src="../../site_libs/revealjs/plugin/zoom/zoom.js"></script>
-  <script src="../../site_libs/revealjs/plugin/math/math.js"></script>
-  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
-
-  <script>
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../../site_libs/revealjs/plugin/search/search.js"></script><script src="../../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
 
       // Full list of configuration options available at:
       // https://revealjs.com/config/
@@ -1047,7 +900,7 @@ T:\mathbb R^p\rightarrow\mathbb R^q
         margin: 0.1,
 
         math: {
-          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          mathjax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js',
           config: 'TeX-AMS_HTML-full',
           tex2jax: {
             inlineMath: [['\\(','\\)']],
@@ -1072,84 +925,42 @@ T:\mathbb R^p\rightarrow\mathbb R^q
           RevealZoom
         ]
       });
-    </script>
-    
-
-    <script>
-
+    </script><script>
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
     
-
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
-
     
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
     
-
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
-
     
-
       })();
-
-    </script>
-
-    
-
-    <script id="quarto-html-after-body" type="application/javascript">
+    </script><script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
         tabsets.forEach(function(tabset) {
@@ -1197,14 +1008,13 @@ T:\mathbb R^p\rightarrow\mathbb R^q
           e.clearSelection();
         }
         const getTextToCopy = function(trigger) {
-          const outerScaffold = trigger.parentElement.cloneNode(true);
-          const codeEl = outerScaffold.querySelector('code');
-          for (const childEl of codeEl.children) {
-            if (isCodeAnnotation(childEl)) {
-              childEl.remove();
+            const codeEl = trigger.previousElementSibling.cloneNode(true);
+            for (const childEl of codeEl.children) {
+              if (isCodeAnnotation(childEl)) {
+                childEl.remove();
+              }
             }
-          }
-          return codeEl.innerText;
+            return codeEl.innerText;
         }
         const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
           text: getTextToCopy
@@ -1317,6 +1127,6 @@ T:\mathbb R^p\rightarrow\mathbb R^q
         }
       });
       </script>
-    
+
 
 </body></html>

@@ -83,7 +83,6 @@
 
 
 \usepackage{longtable,booktabs,array}
-\newcounter{none} % for unnumbered tables
 \usepackage{calc} % for calculating minipage widths
 \usepackage{caption}
 % Make caption package work with longtable
@@ -109,13 +108,13 @@
 
 
 \ifLuaTeX
-\usepackage[bidi=basic,shorthands=off]{babel}
+\usepackage[bidi=basic]{babel}
 \else
-\usepackage[bidi=default,shorthands=off]{babel}
+\usepackage[bidi=default]{babel}
 \fi
-\ifLuaTeX
-  \usepackage{selnolig} % disable illegal ligatures
-\fi
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
 
 
 \setlength{\emergencystretch}{3em} % prevent overfull lines
@@ -173,10 +172,6 @@
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
-% fallback for those not using the hyperref driver hyperxmp:
-\makeatletter
-\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
-\makeatother
 \hypersetup{
   pdftitle={Parte I : Aprendizado Supervisionado},
   pdflang={pt-BR},
@@ -184,10 +179,9 @@
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{\texorpdfstring{Parte I : Aprendizado
-Supervisionado}{Parte I : Aprendizado Supervisionado}}
-\subtitle{\texorpdfstring{{Aprendizado em Alta
-Dimensão}}{Aprendizado em Alta Dimensão}}
+
+\title{Parte I : Aprendizado Supervisionado}
+\subtitle{{Aprendizado em Alta Dimensão}}
 \author{}
 \date{}
 
@@ -196,7 +190,7 @@ Dimensão}}{Aprendizado em Alta Dimensão}}
 
 
 \begin{frame}{Onde estamos?}
-\protect\phantomsection\label{onde-estamos}
+\phantomsection\label{onde-estamos}
 Estudamos diferentes formas de estimar
 
 \[
@@ -224,11 +218,11 @@ disciplina.}
 \end{frame}
 
 \begin{frame}{Dois estudos com \(n=200\) e \(p=1.000\)}
-\protect\phantomsection\label{dois-estudos-com-n200-e-p1.000}
+\phantomsection\label{dois-estudos-com-n200-e-p1.000}
 \begin{columns}[T]
 \begin{column}{0.5\linewidth}
 \begin{block}{Estudo A: sensores}
-\protect\phantomsection\label{estudo-a-sensores}
+\phantomsection\label{estudo-a-sensores}
 1.000 medições refletem principalmente \textbf{três condições de
 funcionamento}.
 
@@ -240,7 +234,7 @@ Muitas variáveis compartilham informação.
 
 \begin{column}{0.5\linewidth}
 \begin{block}{Estudo B: características moleculares}
-\protect\phantomsection\label{estudo-b-caracteruxedsticas-moleculares}
+\phantomsection\label{estudo-b-caracteruxedsticas-moleculares}
 A resposta depende de \textbf{cinco entre 1.000 variáveis}.
 
 A maioria das variáveis é desnecessária para a predição, dadas as
@@ -256,8 +250,7 @@ mesmos \(n\) e \(p\)?}
 \end{frame}
 
 \begin{frame}{Dimensões diferentes}
-\protect\phantomsection\label{dimensuxf5es-diferentes}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{dimensuxf5es-diferentes}
 \begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
 Quantidade & Significado \\
@@ -270,7 +263,6 @@ Quantidade & Significado \\
 \(m\) & Número de parâmetros do modelo \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 Podemos ter \(d\ll p\), \(s\ll p\) e, em uma RNA, \(m\gg p\).
 
@@ -285,7 +277,7 @@ representação indicada em cada exemplo.}
 amostral}\label{dimensionalidade-e-tamanho-amostral}
 
 \begin{frame}{Uma região pequena em muitas dimensões}
-\protect\phantomsection\label{uma-regiuxe3o-pequena-em-muitas-dimensuxf5es}
+\phantomsection\label{uma-regiuxe3o-pequena-em-muitas-dimensuxf5es}
 Considere entradas uniformes em \([0,1]^p\).
 
 Uma região com comprimento \(h\) em cada coordenada ocupa a fração
@@ -312,7 +304,7 @@ o volume do hipercubo unitário cresce exponencialmente.}
 \end{frame}
 
 \begin{frame}{Quantas observações caem nessa região?}
-\protect\phantomsection\label{quantas-observauxe7uxf5es-caem-nessa-regiuxe3o}
+\phantomsection\label{quantas-observauxe7uxf5es-caem-nessa-regiuxe3o}
 Se \(N_R\) conta as observações na região:
 
 \[
@@ -333,8 +325,7 @@ contagem mínima.
 \end{frame}
 
 \begin{frame}{A amostra cresce rapidamente}
-\protect\phantomsection\label{a-amostra-cresce-rapidamente}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{a-amostra-cresce-rapidamente}
 \begin{longtable}[]{@{}rrr@{}}
 \toprule\noalign{}
 Dimensão \(p\) & Fração \(0{,}2^p\) & \(n\) para 20 observações em
@@ -348,14 +339,13 @@ média \\
 10 & \(0{,}0000001024\) & 195.312.500 \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 \textbf{Esta conta não constitui uma recomendação amostral para qualquer
 modelo.}
 \end{frame}
 
 \begin{frame}{Dimensão e cobertura do espaço}
-\protect\phantomsection\label{dimensuxe3o-e-cobertura-do-espauxe7o}
+\phantomsection\label{dimensuxe3o-e-cobertura-do-espauxe7o}
 \pandocbounded{\includegraphics[keepaspectratio]{aula_outros_aspectos_files/figure-beamer/unnamed-chunk-2-1.png}}
 
 Manter o mesmo tamanho de vizinhança em cada coordenada exige
@@ -366,7 +356,7 @@ Gráfico calculado da expressão geométrica, sem ajuste ou simulação.}
 \end{frame}
 
 \begin{frame}{O que acontece com o KNN?}
-\protect\phantomsection\label{o-que-acontece-com-o-knn}
+\phantomsection\label{o-que-acontece-com-o-knn}
 \textbf{Situação:} queremos estimar o preço de uma casa usando imóveis
 semelhantes. Com duas características, é fácil encontrar vizinhos
 próximos; com dezenas, até o imóvel ``mais próximo'' pode ser muito
@@ -396,7 +386,7 @@ irrelevantes na distância.
 \end{frame}
 
 \begin{frame}{Regressão local e splines multivariadas}
-\protect\phantomsection\label{regressuxe3o-local-e-splines-multivariadas}
+\phantomsection\label{regressuxe3o-local-e-splines-multivariadas}
 \textbf{Situação:} em regressão linear local, ajustamos uma reta usando
 observações próximas do ponto de interesse. Em muitas dimensões,
 precisamos escolher entre uma vizinhança quase vazia e uma vizinhança
@@ -418,7 +408,7 @@ Com \(K=5\) e \(p=10\): \(5^{10}=9.765.625\) funções.
 \end{frame}
 
 \begin{frame}{Uma taxa que resume a dificuldade}
-\protect\phantomsection\label{uma-taxa-que-resume-a-dificuldade}
+\phantomsection\label{uma-taxa-que-resume-a-dificuldade}
 Imagine tentar prever o consumo de energia usando temperatura, umidade e
 outras condições ambientais. Se a relação for desconhecida e bastante
 flexível, precisamos observar combinações dessas variáveis. A taxa
@@ -434,7 +424,6 @@ n^{-\frac{2\alpha}{2\alpha+p}}.
 
 Com \(\alpha=2\):
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}rr@{}}
 \toprule\noalign{}
 Dimensão & Taxa \\
@@ -445,7 +434,6 @@ Dimensão & Taxa \\
 \(p=20\) & \(n^{-1/6}\) \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 O crescimento de \(p\) reduz a velocidade de aprendizagem.
 
@@ -459,7 +447,7 @@ Regression, referência ao final.}
 \section{Redundância}\label{redunduxe2ncia}
 
 \begin{frame}{Muitas medições, poucos fatores}
-\protect\phantomsection\label{muitas-mediuxe7uxf5es-poucos-fatores}
+\phantomsection\label{muitas-mediuxe7uxf5es-poucos-fatores}
 \textbf{Situação:} uma indústria registra temperatura em 100 sensores.
 Eles podem medir, com ruídos diferentes, uma mesma condição térmica. Há
 100 colunas, mas talvez poucas fontes independentes de informação.
@@ -489,14 +477,14 @@ estrutura de sinal seja aproximadamente de baixa dimensão.}
 \end{frame}
 
 \begin{frame}{Redundância em um exemplo simulado}
-\protect\phantomsection\label{redunduxe2ncia-em-um-exemplo-simulado}
+\phantomsection\label{redunduxe2ncia-em-um-exemplo-simulado}
 \pandocbounded{\includegraphics[keepaspectratio]{aula_outros_aspectos_files/figure-beamer/unnamed-chunk-3-1.png}}
 
 As duas coordenadas contêm informação fortemente compartilhada.
 \end{frame}
 
 \begin{frame}{Representação de baixa dimensão}
-\protect\phantomsection\label{representauxe7uxe3o-de-baixa-dimensuxe3o}
+\phantomsection\label{representauxe7uxe3o-de-baixa-dimensuxe3o}
 Uma generalização é
 
 \[
@@ -516,7 +504,7 @@ uma representação de dimensão \(d\) pode simplificar a predição.
 \end{frame}
 
 \begin{frame}{Variância das entradas e sinal preditivo}
-\protect\phantomsection\label{variuxe2ncia-das-entradas-e-sinal-preditivo}
+\phantomsection\label{variuxe2ncia-das-entradas-e-sinal-preditivo}
 Considere variáveis independentes:
 
 \[
@@ -541,8 +529,7 @@ Fonte conceitual: notas de redução dimensional STATS 202, Stanford.}
 \end{frame}
 
 \begin{frame}{Métodos para explorar redundância}
-\protect\phantomsection\label{muxe9todos-para-explorar-redunduxe2ncia}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{muxe9todos-para-explorar-redunduxe2ncia}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -563,7 +550,6 @@ Modelo fatorial & Representa fatores compartilhados & Depende da
 adequação dos fatores \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 Com redundância, selecionar uma única variável de cada grupo pode perder
 informação útil das demais medições.
@@ -572,7 +558,7 @@ informação útil das demais medições.
 \section{Esparsidade}\label{esparsidade}
 
 \begin{frame}{Poucas variáveis determinam a resposta}
-\protect\phantomsection\label{poucas-variuxe1veis-determinam-a-resposta}
+\phantomsection\label{poucas-variuxe1veis-determinam-a-resposta}
 Considere \(p=1.000\), mas
 
 \[
@@ -594,7 +580,7 @@ correlação.}
 \end{frame}
 
 \begin{frame}{Esparsidade dos coeficientes}
-\protect\phantomsection\label{esparsidade-dos-coeficientes}
+\phantomsection\label{esparsidade-dos-coeficientes}
 \textbf{Situação:} um laboratório mede mil características, mas a
 resposta depende de apenas cinco. A dificuldade não é apenas estimar os
 cinco efeitos: é descobrir quais são eles.
@@ -605,8 +591,7 @@ Ilustração com 50 variáveis: apenas três efeitos ativos.
 \end{frame}
 
 \begin{frame}{Esparsidade do modelo e dos dados}
-\protect\phantomsection\label{esparsidade-do-modelo-e-dos-dados}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{esparsidade-do-modelo-e-dos-dados}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -626,7 +611,6 @@ Matriz esparsa & Muitas entradas iguais a zero & Contagens de palavras
 em documentos \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 Uma matriz densa pode gerar um problema de regressão esparsa.
 
@@ -636,7 +620,7 @@ Uma matriz esparsa pode conter muitas variáveis relevantes.
 \end{frame}
 
 \begin{frame}{Lasso e seleção de variáveis}
-\protect\phantomsection\label{lasso-e-seleuxe7uxe3o-de-variuxe1veis}
+\phantomsection\label{lasso-e-seleuxe7uxe3o-de-variuxe1veis}
 \textbf{Por que usar LASSO?} Quando muitas variáveis estão disponíveis,
 mas esperamos poucos efeitos relevantes, podemos penalizar os
 coeficientes para favorecer um modelo mais simples. A expressão abaixo
@@ -670,7 +654,7 @@ A penalização \(L_1\) favorece coeficientes exatamente iguais a zero.
 \end{frame}
 
 \begin{frame}{Esparsidade também pode ser não linear}
-\protect\phantomsection\label{esparsidade-tambuxe9m-pode-ser-nuxe3o-linear}
+\phantomsection\label{esparsidade-tambuxe9m-pode-ser-nuxe3o-linear}
 \textbf{Exemplo:} a resposta depende de poucas variáveis, mas por meio
 de senos, quadrados e interações. A esparsidade existe na função, embora
 um LASSO linear nas variáveis originais não consiga representar todas
@@ -704,8 +688,7 @@ Possibilidades:
 estruturas}\label{comparauxe7uxe3o-das-estruturas}
 
 \begin{frame}{Resumir ou selecionar?}
-\protect\phantomsection\label{resumir-ou-selecionar}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{resumir-ou-selecionar}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -728,7 +711,6 @@ Métodos associados & Ridge & LASSO \\
 Risco & Perder sinal ao resumir & Seleção instável ou incorreta \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 \textbf{As hipóteses podem coexistir.}
 
@@ -736,7 +718,7 @@ Risco & Perder sinal ao resumir & Seleção instável ou incorreta \\
 \end{frame}
 
 \begin{frame}{Esparsidade depende da representação}
-\protect\phantomsection\label{esparsidade-depende-da-representauxe7uxe3o}
+\phantomsection\label{esparsidade-depende-da-representauxe7uxe3o}
 Considere entradas independentes e padronizadas e defina
 
 \[
@@ -758,7 +740,7 @@ densos.}
 \end{frame}
 
 \begin{frame}{Redundância e esparsidade juntas}
-\protect\phantomsection\label{redunduxe2ncia-e-esparsidade-juntas}
+\phantomsection\label{redunduxe2ncia-e-esparsidade-juntas}
 Imagine 1.000 variáveis organizadas em 20 grupos correlacionados.
 
 Apenas dois grupos contêm informação necessária à função de regressão.
@@ -778,7 +760,7 @@ Toda etapa aprendida dos dados deve integrar a validação.
 \end{frame}
 
 \begin{frame}{Alta dimensão na regressão linear}
-\protect\phantomsection\label{alta-dimensuxe3o-na-regressuxe3o-linear}
+\phantomsection\label{alta-dimensuxe3o-na-regressuxe3o-linear}
 \[
 \mathbf y=X\boldsymbol\beta+\boldsymbol\varepsilon.
 \]
@@ -802,7 +784,7 @@ garante boa predição.}
 \end{frame}
 
 \begin{frame}{Tamanho amostral em modelos esparsos}
-\protect\phantomsection\label{tamanho-amostral-em-modelos-esparsos}
+\phantomsection\label{tamanho-amostral-em-modelos-esparsos}
 Sob condições adequadas, limites de erro preditivo incluem termos da
 ordem
 
@@ -810,7 +792,6 @@ ordem
 \boxed{\sigma^2\frac{s\log p}{n}.}
 \]
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
 Termo & Papel \\
@@ -822,7 +803,6 @@ Termo & Papel \\
 \(n\) & Informação amostral disponível \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 \textbf{Esparsidade reduz a complexidade, mas exige condições sobre os
 preditores.}
@@ -835,7 +815,7 @@ Properties for Sparse Regression.}
 \end{frame}
 
 \begin{frame}{O que a expressão não fornece?}
-\protect\phantomsection\label{o-que-a-expressuxe3o-nuxe3o-fornece}
+\phantomsection\label{o-que-a-expressuxe3o-nuxe3o-fornece}
 A ordem \(s\log p\) não determina sozinha uma amostra recomendada.
 
 A exigência real também depende de:
@@ -857,7 +837,7 @@ objetivos distintos.}
 \end{frame}
 
 \begin{frame}{A dimensão relevante também exige aprendizagem}
-\protect\phantomsection\label{a-dimensuxe3o-relevante-tambuxe9m-exige-aprendizagem}
+\phantomsection\label{a-dimensuxe3o-relevante-tambuxe9m-exige-aprendizagem}
 Se uma representação útil \(\mathbf Z\in\mathbb R^d\) fosse conhecida,
 poderíamos modelar
 
@@ -885,7 +865,7 @@ pode ser aprendida.}
 \section{Escolha dos métodos}\label{escolha-dos-muxe9todos}
 
 \begin{frame}{Árvores, random forest e boosting}
-\protect\phantomsection\label{uxe1rvores-random-forest-e-boosting}
+\phantomsection\label{uxe1rvores-random-forest-e-boosting}
 Árvores podem ignorar variáveis ao escolher divisões, mas muitas
 candidatas irrelevantes dificultam encontrar sinal.
 
@@ -911,7 +891,7 @@ distintos.}
 \end{frame}
 
 \begin{frame}{Variáveis irrelevantes e candidatas na floresta}
-\protect\phantomsection\label{variuxe1veis-irrelevantes-e-candidatas-na-floresta}
+\phantomsection\label{variuxe1veis-irrelevantes-e-candidatas-na-floresta}
 \pandocbounded{\includegraphics[keepaspectratio]{aula_outros_aspectos_files/figure-beamer/unnamed-chunk-5-1.png}}
 
 Cálculo com \(s=5\) e \(\texttt{mtry}=10\) fixos. O gráfico ilustra
@@ -919,7 +899,7 @@ candidatas, sem medir erro preditivo.
 \end{frame}
 
 \begin{frame}{Redes neurais em altas dimensões}
-\protect\phantomsection\label{redes-neurais-em-altas-dimensuxf5es}
+\phantomsection\label{redes-neurais-em-altas-dimensuxf5es}
 A primeira camada totalmente conectada calcula
 
 \[
@@ -940,7 +920,7 @@ essenciais.}
 \end{frame}
 
 \begin{frame}{Quando uma RNA pode aproveitar estrutura?}
-\protect\phantomsection\label{quando-uma-rna-pode-aproveitar-estrutura}
+\phantomsection\label{quando-uma-rna-pode-aproveitar-estrutura}
 \begin{itemize}
 \tightlist
 \item
@@ -968,14 +948,13 @@ Dimension of Deep Nonparametric Regression.}
 \end{frame}
 
 \begin{frame}{Classificação em altas dimensões}
-\protect\phantomsection\label{classificauxe7uxe3o-em-altas-dimensuxf5es}
+\phantomsection\label{classificauxe7uxe3o-em-altas-dimensuxf5es}
 \textbf{Exemplo:} em um diagnóstico baseado em milhares de medições, o
 modelo precisa aprender uma regra de classificação e, depois,
 transformar seus escores em decisões. Essas são duas tarefas distintas.
 
 As hipóteses estruturais também orientam a classificação.
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
 Situação & Métodos a comparar \\
@@ -987,7 +966,6 @@ Fatores com informação preditiva & Componentes + classificador \\
 Não linearidade e interações & Ensembles ou RNA regularizada \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 Escolher métricas conforme o objetivo: log-loss, AUC, sensibilidade,
 calibração ou custo de decisão.
@@ -996,7 +974,7 @@ calibração ou custo de decisão.
 \section{Avaliação e discussão}\label{avaliauxe7uxe3o-e-discussuxe3o}
 
 \begin{frame}{Validação sem vazamento de informação}
-\protect\phantomsection\label{validauxe7uxe3o-sem-vazamento-de-informauxe7uxe3o}
+\phantomsection\label{validauxe7uxe3o-sem-vazamento-de-informauxe7uxe3o}
 \textbf{Exemplo:} selecionar variáveis usando toda a base e só depois
 separar treino e teste faz o conjunto de teste influenciar a seleção. O
 desempenho final tende a parecer melhor do que realmente é.
@@ -1027,8 +1005,7 @@ temporais ou por grupos apropriadas.}
 \end{frame}
 
 \begin{frame}{Experimento para investigar as hipóteses}
-\protect\phantomsection\label{experimento-para-investigar-as-hipuxf3teses}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{experimento-para-investigar-as-hipuxf3teses}
 \begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
 Cenário & Entradas & Função de regressão \\
@@ -1039,7 +1016,6 @@ Redundante & Medições de três fatores & Depende dos três fatores \\
 Misto & Grupos correlacionados & Depende de um grupo \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 Comparar Ridge, LASSO e KNN.
 
@@ -1057,7 +1033,7 @@ pode servir como referência, identificado como tal.}
 \end{frame}
 
 \begin{frame}{O que avaliar no experimento?}
-\protect\phantomsection\label{o-que-avaliar-no-experimento}
+\phantomsection\label{o-que-avaliar-no-experimento}
 \textbf{Predição:} erro em teste e variabilidade entre repetições.
 
 \textbf{Seleção:} quantas variáveis ativas foram recuperadas e quantas
@@ -1072,7 +1048,7 @@ Um método pode prever bem mesmo quando a seleção de variáveis varia.
 \end{frame}
 
 \begin{frame}{Discussão em sala}
-\protect\phantomsection\label{discussuxe3o-em-sala}
+\phantomsection\label{discussuxe3o-em-sala}
 \begin{enumerate}
 \tightlist
 \item
@@ -1100,7 +1076,7 @@ diferentes.}
 \end{frame}
 
 \begin{frame}{Síntese}
-\protect\phantomsection\label{suxedntese}
+\phantomsection\label{suxedntese}
 \textbf{Redundância:} muitas entradas compartilham informação. Podemos
 buscar uma representação compacta.
 
@@ -1121,7 +1097,7 @@ avaliação adequada.
 \section{Da previsão à decisão}\label{da-previsuxe3o-uxe0-decisuxe3o}
 
 \begin{frame}{Por que uma boa previsão não basta?}
-\protect\phantomsection\label{por-que-uma-boa-previsuxe3o-nuxe3o-basta}
+\phantomsection\label{por-que-uma-boa-previsuxe3o-nuxe3o-basta}
 \textbf{Exemplo: manutenção preventiva.} Um classificador estima que uma
 máquina tem 30\% de probabilidade de falhar na próxima semana. Isso não
 significa, por si só, que devemos interromper a produção.
@@ -1142,7 +1118,7 @@ incorporar as consequências práticas da decisão.
 \end{frame}
 
 \begin{frame}{Probabilidade estimada e ponto de corte}
-\protect\phantomsection\label{probabilidade-estimada-e-ponto-de-corte}
+\phantomsection\label{probabilidade-estimada-e-ponto-de-corte}
 Suponha que o modelo produza
 \(\hat\eta(\mathbf x)=P(Y=1\mid\mathbf X=\mathbf x)\), em que \(Y=1\)
 representa falha.
@@ -1150,7 +1126,6 @@ representa falha.
 Decidimos \textbf{intervir} quando \(\hat\eta(\mathbf x)>c\), para um
 ponto de corte \(c\).
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
@@ -1173,7 +1148,6 @@ B & 0,30 & Não intervir & Intervir \\
 C & 0,72 & Intervir & Intervir \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 \textbf{Interpretação:} mudar o cutoff altera quais máquinas recebem
 intervenção, \textbf{sem modificar as probabilidades estimadas}. Para
@@ -1182,7 +1156,7 @@ adequadamente calibradas.
 \end{frame}
 
 \begin{frame}{Por que o cutoff ótimo pode não ser 0,5?}
-\protect\phantomsection\label{por-que-o-cutoff-uxf3timo-pode-nuxe3o-ser-05}
+\phantomsection\label{por-que-o-cutoff-uxf3timo-pode-nuxe3o-ser-05}
 Imagine que uma intervenção desnecessária custe \textbf{R\$ 1.000} e
 deixar passar uma falha custe \textbf{R\$ 9.000}.
 
@@ -1204,7 +1178,7 @@ custos fixos e probabilidades corretas.
 \end{frame}
 
 \begin{frame}{O erro de Bayes: por que nem o melhor modelo acerta tudo?}
-\protect\phantomsection\label{o-erro-de-bayes-por-que-nem-o-melhor-modelo-acerta-tudo}
+\phantomsection\label{o-erro-de-bayes-por-que-nem-o-melhor-modelo-acerta-tudo}
 Considere dois equipamentos com medições quase idênticas. Um falha, o
 outro não. Mesmo conhecendo perfeitamente a probabilidade condicional,
 ainda existe incerteza.
@@ -1228,11 +1202,10 @@ necessariamente essa incerteza.}
 classificadores}\label{avaliauxe7uxe3o-de-classificadores}
 
 \begin{frame}{Uma matriz de confusão conta uma história}
-\protect\phantomsection\label{uma-matriz-de-confusuxe3o-conta-uma-histuxf3ria}
+\phantomsection\label{uma-matriz-de-confusuxe3o-conta-uma-histuxf3ria}
 Em 1.000 máquinas, 50 realmente falham. Um modelo sinaliza 80, das quais
 40 falham de fato.
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lrrr@{}}
 \toprule\noalign{}
 Situação real & Prever falha & Prever sem falha & Total \\
@@ -1242,7 +1215,6 @@ Falha & 40 (VP) & 10 (FN) & 50 \\
 Sem falha & 40 (FP) & 910 (VN) & 950 \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 O modelo acertou \(950/1000=95\%\) das decisões, mas gerou \textbf{40
 alarmes falsos} e deixou passar \textbf{10 falhas}.
@@ -1252,10 +1224,9 @@ A acurácia, sozinha, não diz se o sistema é útil: precisamos saber
 \end{frame}
 
 \begin{frame}{Sensibilidade, especificidade e precisão}
-\protect\phantomsection\label{sensibilidade-especificidade-e-precisuxe3o}
+\phantomsection\label{sensibilidade-especificidade-e-precisuxe3o}
 Para o exemplo anterior:
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -1277,7 +1248,6 @@ Precisão & \(40/80=50\%\) & Metade dos alertas corresponde a falhas
 reais \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 \textbf{Por que importa?} A equipe de manutenção recebe 80 alertas, mas
 somente 40 são verdadeiros. Se inspecionar máquinas custa caro, a
@@ -1285,7 +1255,7 @@ precisão tem consequência operacional direta.
 \end{frame}
 
 \begin{frame}{Acurácia pode ser enganosa em classes raras}
-\protect\phantomsection\label{acuruxe1cia-pode-ser-enganosa-em-classes-raras}
+\phantomsection\label{acuruxe1cia-pode-ser-enganosa-em-classes-raras}
 Agora suponha que apenas \textbf{1\%} das máquinas falhe. Um
 classificador que sempre prevê ``sem falha'' terá \textbf{99\% de
 acurácia}, embora não detecte nenhuma falha.
@@ -1303,7 +1273,7 @@ objetivo, não apenas pelo percentual global de acertos.
 \end{frame}
 
 \begin{frame}{Curva ROC: o que acontece ao mudar o cutoff?}
-\protect\phantomsection\label{curva-roc-o-que-acontece-ao-mudar-o-cutoff}
+\phantomsection\label{curva-roc-o-que-acontece-ao-mudar-o-cutoff}
 Cada cutoff produz um par de resultados:
 
 \begin{itemize}
@@ -1326,7 +1296,7 @@ gerar decisões bastante diferentes no limiar escolhido.
 \end{frame}
 
 \begin{frame}{Precision--Recall: quando o positivo é raro}
-\protect\phantomsection\label{precisionrecall-quando-o-positivo-uxe9-raro}
+\phantomsection\label{precisionrecall-quando-o-positivo-uxe9-raro}
 Quando as falhas são raras, o interesse costuma ser: \textbf{entre os
 alertas emitidos, quantos são verdadeiros?}
 
@@ -1343,7 +1313,7 @@ com prevalências diferentes} sem contextualizar essa diferença.
 \end{frame}
 
 \begin{frame}{Três maneiras distintas de lidar com desbalanceamento}
-\protect\phantomsection\label{truxeas-maneiras-distintas-de-lidar-com-desbalanceamento}
+\phantomsection\label{truxeas-maneiras-distintas-de-lidar-com-desbalanceamento}
 \textbf{1. Reamostragem:} altera a composição das observações usadas no
 treinamento, por exemplo, aumentando a presença de casos raros.
 
@@ -1359,7 +1329,7 @@ calibração das probabilidades.
 \end{frame}
 
 \begin{frame}{Combinar classificadores: por que isso pode ajudar?}
-\protect\phantomsection\label{combinar-classificadores-por-que-isso-pode-ajudar}
+\phantomsection\label{combinar-classificadores-por-que-isso-pode-ajudar}
 Imagine três classificadores treinados com métodos ou amostras
 diferentes. Eles podem cometer erros distintos.
 
@@ -1386,7 +1356,7 @@ limitam os ganhos.
 dimensão}\label{interpretabilidade-em-alta-dimensuxe3o}
 
 \begin{frame}{Um modelo pode prever bem e ainda ser difícil de explicar}
-\protect\phantomsection\label{um-modelo-pode-prever-bem-e-ainda-ser-difuxedcil-de-explicar}
+\phantomsection\label{um-modelo-pode-prever-bem-e-ainda-ser-difuxedcil-de-explicar}
 Suponha que um modelo use \textbf{500 sensores} para prever falhas. A
 equipe pergunta: ``A temperatura aumentou o risco ou apenas acompanhou a
 pressão?''
@@ -1407,7 +1377,7 @@ explicação preditiva não demonstra, por si só, uma relação causal.
 \end{frame}
 
 \begin{frame}{PDP: efeito médio de uma variável na predição}
-\protect\phantomsection\label{pdp-efeito-muxe9dio-de-uma-variuxe1vel-na-prediuxe7uxe3o}
+\phantomsection\label{pdp-efeito-muxe9dio-de-uma-variuxe1vel-na-prediuxe7uxe3o}
 O \emph{Partial Dependence Plot} (PDP) varia uma variável \(X_j\) e
 calcula a média das previsões sobre as demais características
 observadas:
@@ -1426,7 +1396,7 @@ plausíveis, que não aparecem na operação real.
 \end{frame}
 
 \begin{frame}{ICE: a média pode esconder comportamentos diferentes}
-\protect\phantomsection\label{ice-a-muxe9dia-pode-esconder-comportamentos-diferentes}
+\phantomsection\label{ice-a-muxe9dia-pode-esconder-comportamentos-diferentes}
 O PDP mostra uma \textbf{média}. Já as curvas \emph{Individual
 Conditional Expectation} (ICE) mostram a resposta prevista para cada
 observação quando variamos uma variável.
@@ -1444,7 +1414,7 @@ e grade de valores.
 \end{frame}
 
 \begin{frame}{Exemplo visual: PDP pode ocultar heterogeneidade}
-\protect\phantomsection\label{exemplo-visual-pdp-pode-ocultar-heterogeneidade}
+\phantomsection\label{exemplo-visual-pdp-pode-ocultar-heterogeneidade}
 \pandocbounded{\includegraphics[keepaspectratio]{aula_outros_aspectos_files/figure-beamer/unnamed-chunk-6-1.png}}
 
 \textbf{Leitura:} a curva média é constante, embora as respostas
@@ -1453,7 +1423,7 @@ construído para fins didáticos, não um resultado empírico.
 \end{frame}
 
 \begin{frame}{LIME: explicar uma previsão específica}
-\protect\phantomsection\label{lime-explicar-uma-previsuxe3o-especuxedfica}
+\phantomsection\label{lime-explicar-uma-previsuxe3o-especuxedfica}
 Uma máquina recebeu risco previsto de 82\%. \textbf{Quais
 características levaram o modelo a produzir esse valor?}
 
@@ -1472,8 +1442,7 @@ execuções.
 \end{frame}
 
 \begin{frame}{PDP, ICE e LIME: qual pergunta cada um responde?}
-\protect\phantomsection\label{pdp-ice-e-lime-qual-pergunta-cada-um-responde}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{pdp-ice-e-lime-qual-pergunta-cada-um-responde}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -1494,7 +1463,6 @@ LIME & Local & Como aproximar a previsão deste caso com uma explicação
 simples? \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 \textbf{Em alta dimensão, interpretabilidade exige atenção à
 redundância:} se muitos preditores carregam a mesma informação, atribuir
@@ -1502,7 +1470,7 @@ importância a uma variável isolada pode ser instável ou enganoso.
 \end{frame}
 
 \begin{frame}{Um fluxo completo: do treinamento à decisão}
-\protect\phantomsection\label{um-fluxo-completo-do-treinamento-uxe0-decisuxe3o}
+\phantomsection\label{um-fluxo-completo-do-treinamento-uxe0-decisuxe3o}
 \textbf{Exemplo: manutenção preditiva com 500 sensores e falhas raras.}
 
 \begin{enumerate}
@@ -1532,7 +1500,7 @@ relacionadas, mas não intercambiáveis.
 \end{frame}
 
 \begin{frame}{Para verificar sua compreensão}
-\protect\phantomsection\label{para-verificar-sua-compreensuxe3o}
+\phantomsection\label{para-verificar-sua-compreensuxe3o}
 \textbf{Questão 1.} Por que um KNN pode piorar quando acrescentamos 100
 variáveis irrelevantes, mesmo após padronização?
 
@@ -1552,7 +1520,7 @@ marginais criam combinações pouco plausíveis.}
 \end{frame}
 
 \begin{frame}{Referências para aprofundamento}
-\protect\phantomsection\label{referuxeancias-para-aprofundamento}
+\phantomsection\label{referuxeancias-para-aprofundamento}
 \begin{itemize}
 \tightlist
 \item
@@ -1571,7 +1539,7 @@ marginais criam combinações pouco plausíveis.}
 \end{frame}
 
 \begin{frame}{Referências dos resultados teóricos}
-\protect\phantomsection\label{referuxeancias-dos-resultados-teuxf3ricos}
+\phantomsection\label{referuxeancias-dos-resultados-teuxf3ricos}
 \begin{itemize}
 \tightlist
 \item

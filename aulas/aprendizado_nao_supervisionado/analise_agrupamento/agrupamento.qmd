@@ -426,9 +426,17 @@ A qualidade de um agrupamento é medida pela proximidade das observações em re
 
 ## Variabilidade dentro de um grupo
 
-Considere um grupo $C_k$.
+Considere um grupo
 
-Cada observação possui uma distância até o centróide $\mu_k$.
+$$
+C_k
+$$
+
+Cada observação possui uma distância até o centróide
+
+$$
+\mu_k
+$$
 
 Essas distâncias medem o espalhamento interno do grupo.
 
@@ -2134,7 +2142,7 @@ No Agrupamento Espectral, os autovetores da Laplaciana desempenham um papel seme
 
 ---
 
-![](/images/aprendNsuper/espectral08.svg){width=100%}
+![](/images/aprendNsuper/espectral08.png){width=100%}
 
 
 

@@ -83,7 +83,6 @@
 
 
 \usepackage{longtable,booktabs,array}
-\newcounter{none} % for unnumbered tables
 \usepackage{calc} % for calculating minipage widths
 \usepackage{caption}
 % Make caption package work with longtable
@@ -109,13 +108,13 @@
 
 
 \ifLuaTeX
-\usepackage[bidi=basic,shorthands=off]{babel}
+\usepackage[bidi=basic]{babel}
 \else
-\usepackage[bidi=default,shorthands=off]{babel}
+\usepackage[bidi=default]{babel}
 \fi
-\ifLuaTeX
-  \usepackage{selnolig} % disable illegal ligatures
-\fi
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
 
 
 \setlength{\emergencystretch}{3em} % prevent overfull lines
@@ -173,10 +172,6 @@
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
-% fallback for those not using the hyperref driver hyperxmp:
-\makeatletter
-\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
-\makeatother
 \hypersetup{
   pdftitle={Parte I : Aprendizado Supervisionado},
   pdflang={pt-BR},
@@ -184,10 +179,9 @@
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{\texorpdfstring{Parte I : Aprendizado
-Supervisionado}{Parte I : Aprendizado Supervisionado}}
-\subtitle{\texorpdfstring{Alta Dimensão, Decisão, Avaliação e
-Interpretabilidade}{Alta Dimensão, Decisão, Avaliação e Interpretabilidade}}
+
+\title{Parte I : Aprendizado Supervisionado}
+\subtitle{Alta Dimensão, Decisão, Avaliação e Interpretabilidade}
 \author{}
 \date{}
 
@@ -199,7 +193,7 @@ Interpretabilidade}{Alta Dimensão, Decisão, Avaliação e Interpretabilidade}}
 \end{frame}
 
 \begin{frame}{Alta dimensionalidade: qual é o problema?}
-\protect\phantomsection\label{alta-dimensionalidade-qual-uxe9-o-problema}
+\phantomsection\label{alta-dimensionalidade-qual-uxe9-o-problema}
 Queremos aprender a relação
 
 \[
@@ -217,7 +211,7 @@ regularização, decidir com custos, avaliar e interpretar o modelo.
 \end{frame}
 
 \begin{frame}{A maldição da dimensionalidade}
-\protect\phantomsection\label{a-maldiuxe7uxe3o-da-dimensionalidade}
+\phantomsection\label{a-maldiuxe7uxe3o-da-dimensionalidade}
 Imagine observações uniformes em \([0,1]^p\). Uma região com comprimento
 \(h\) em cada coordenada ocupa a fração \(h^p\) do volume.
 
@@ -227,7 +221,6 @@ Para manter \(k\) observações \textbf{em média} nessa região:
 \boxed{nh^p=k\quad\Longrightarrow\quad n=\frac{k}{h^p}.}
 \]
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lrrr@{}}
 \toprule\noalign{}
 Com \(h=0{,}2\) e \(k=20\) & \(p=1\) & \(p=3\) & \(p=5\) \\
@@ -236,7 +229,6 @@ Com \(h=0{,}2\) e \(k=20\) & \(p=1\) & \(p=3\) & \(p=5\) \\
 Amostra necessária, em média & 100 & 2.500 & 62.500 \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 Manter vizinhanças pequenas exige muito mais dados. Isso afeta
 especialmente KNN e regressão local.
@@ -246,7 +238,7 @@ uma regra geral de tamanho amostral.}
 \end{frame}
 
 \begin{frame}{O que é uma taxa de convergência?}
-\protect\phantomsection\label{o-que-uxe9-uma-taxa-de-converguxeancia}
+\phantomsection\label{o-que-uxe9-uma-taxa-de-converguxeancia}
 O risco de estimação pode ser medido por
 
 \[
@@ -260,7 +252,6 @@ ruído irredutível da resposta.
 \(R_{4n}/R_n\approx4^{-a}\). \(C\) é uma constante de escala, \(a\) é o
 expoente e 4 é o fator de aumento da amostra.
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}rrr@{}}
 \toprule\noalign{}
 Expoente & Erro relativo & Redução ilustrativa \\
@@ -271,14 +262,13 @@ Expoente & Erro relativo & Redução ilustrativa \\
 \(a=1/6\) & \(0{,}79\) & 21\% \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 O modelo de potência não é universal. Uma relação de ordem
 \(R_n\asymp n^{-a}\), sozinha, não garante esses percentuais.
 \end{frame}
 
 \begin{frame}{Taxas de convergência e dimensionalidade}
-\protect\phantomsection\label{taxas-de-converguxeancia-e-dimensionalidade}
+\phantomsection\label{taxas-de-converguxeancia-e-dimensionalidade}
 Para classes gerais de funções suaves em \(p\) dimensões, uma taxa
 minimax típica do erro quadrático integrado é
 
@@ -311,10 +301,9 @@ e classe suave. Fonte: Wasserman, Nonparametric Regression.}
 \end{frame}
 
 \begin{frame}{Quanto ganhamos aumentando a amostra?}
-\protect\phantomsection\label{quanto-ganhamos-aumentando-a-amostra}
+\phantomsection\label{quanto-ganhamos-aumentando-a-amostra}
 Fixando suavidade \(\alpha=2\), a taxa é \(n^{-4/(4+p)}\).
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}rrr@{}}
 \toprule\noalign{}
 Dimensão \(p\) & Taxa & Fator do termo principal com \(4n\) \\
@@ -326,7 +315,6 @@ Dimensão \(p\) & Taxa & Fator do termo principal com \(4n\) \\
 20 & \(n^{-1/6}\) & \(0{,}79\) \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 Em uma dimensão, o termo cai para cerca de 33\% do valor anterior. Em 20
 dimensões, permanece em cerca de 79\%.
@@ -337,7 +325,7 @@ cada cenário, sem considerar diferenças nas constantes.
 \end{frame}
 
 \begin{frame}{A redução do erro fica mais lenta}
-\protect\phantomsection\label{a-reduuxe7uxe3o-do-erro-fica-mais-lenta}
+\phantomsection\label{a-reduuxe7uxe3o-do-erro-fica-mais-lenta}
 \pandocbounded{\includegraphics[keepaspectratio]{aula_altas_dimensoes_est335_revisada_V2_files/figure-beamer/unnamed-chunk-1-1.png}}
 
 Todas as curvas começam em 1 para comparar \textbf{velocidades de
@@ -346,13 +334,12 @@ redução}, não níveis absolutos de erro. São curvas teóricas com
 \end{frame}
 
 \begin{frame}{Como tornar o problema mais simples?}
-\protect\phantomsection\label{como-tornar-o-problema-mais-simples}
+\phantomsection\label{como-tornar-o-problema-mais-simples}
 A taxa anterior considera uma classe ampla de funções em \(p\)
 dimensões.
 
 Podemos explorar hipóteses que reduzam a complexidade relevante:
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -373,14 +360,13 @@ Redundância & Muitas entradas carregam informação compartilhada &
 Combinar ou representar informação comum \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 \textbf{Ter muitas variáveis observadas não implica que a resposta
 dependa de todas de forma independente e complexa.}
 \end{frame}
 
 \begin{frame}{Esparsidade: poucos efeitos ativos}
-\protect\phantomsection\label{esparsidade-poucos-efeitos-ativos}
+\phantomsection\label{esparsidade-poucos-efeitos-ativos}
 Suponha \(p=1.000\), mas
 
 \[
@@ -401,7 +387,7 @@ zeros na matriz de dados.
 \end{frame}
 
 \begin{frame}{Redundância: muitas medições do mesmo fenômeno}
-\protect\phantomsection\label{redunduxe2ncia-muitas-mediuxe7uxf5es-do-mesmo-fenuxf4meno}
+\phantomsection\label{redunduxe2ncia-muitas-mediuxe7uxf5es-do-mesmo-fenuxf4meno}
 Imagine 100 sensores que medem uma condição térmica comum:
 
 \[
@@ -424,8 +410,7 @@ aproximada. Remover medições também pode eliminar informação útil.
 \end{frame}
 
 \begin{frame}{Esparsidade e redundância são diferentes}
-\protect\phantomsection\label{esparsidade-e-redunduxe2ncia-suxe3o-diferentes}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{esparsidade-e-redunduxe2ncia-suxe3o-diferentes}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -447,7 +432,6 @@ medições \\
 Cuidado & Achar quais efeitos importam & Preservar o sinal para \(Y\) \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 As duas hipóteses podem coexistir: muitos grupos de entradas
 semelhantes, mas apenas alguns grupos relacionados à resposta.
@@ -458,7 +442,7 @@ representação original.}
 \end{frame}
 
 \begin{frame}{Estrutura e tamanho da amostra}
-\protect\phantomsection\label{estrutura-e-tamanho-da-amostra}
+\phantomsection\label{estrutura-e-tamanho-da-amostra}
 Na regressão linear esparsa, sob condições adequadas, limites de erro
 preditivo incluem termos da ordem
 
@@ -490,7 +474,7 @@ Fonte: Gautier e Tsybakov.}
 \end{frame}
 
 \begin{frame}{Ridge: estabilidade com muitas entradas}
-\protect\phantomsection\label{ridge-estabilidade-com-muitas-entradas}
+\phantomsection\label{ridge-estabilidade-com-muitas-entradas}
 Ridge minimiza o erro de ajuste acrescido de uma penalização quadrática:
 
 \[
@@ -510,7 +494,7 @@ precisa ser escolhido por validação.
 \end{frame}
 
 \begin{frame}{Lasso: regularização com seleção}
-\protect\phantomsection\label{lasso-regularizauxe7uxe3o-com-seleuxe7uxe3o}
+\phantomsection\label{lasso-regularizauxe7uxe3o-com-seleuxe7uxe3o}
 Lasso substitui a penalização quadrática pela soma dos valores
 absolutos:
 
@@ -531,7 +515,7 @@ seja a única portadora do sinal.}
 \end{frame}
 
 \begin{frame}{SVM linear: classificação com regularização}
-\protect\phantomsection\label{svm-linear-classificauxe7uxe3o-com-regularizauxe7uxe3o}
+\phantomsection\label{svm-linear-classificauxe7uxe3o-com-regularizauxe7uxe3o}
 A SVM linear utiliza uma função de decisão
 
 \[
@@ -552,7 +536,7 @@ informativas não passam a ser úteis apenas pelo uso do kernel.
 \end{frame}
 
 \begin{frame}{RNA: possibilidade de aprender representações}
-\protect\phantomsection\label{rna-possibilidade-de-aprender-representauxe7uxf5es}
+\phantomsection\label{rna-possibilidade-de-aprender-representauxe7uxf5es}
 Uma camada oculta calcula
 
 \[
@@ -581,8 +565,7 @@ comparação.
 \end{frame}
 
 \begin{frame}{Qual método considerar primeiro?}
-\protect\phantomsection\label{qual-muxe9todo-considerar-primeiro}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{qual-muxe9todo-considerar-primeiro}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
@@ -602,7 +585,6 @@ Relações não lineares e dados suficientes para aprendê-las & RNA
 regularizada \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 A tabela orienta comparações, sem definir um vencedor universal.
 
@@ -612,11 +594,10 @@ avaliação final.
 \end{frame}
 
 \begin{frame}{Da estimação à decisão}
-\protect\phantomsection\label{da-estimauxe7uxe3o-uxe0-decisuxe3o}
+\phantomsection\label{da-estimauxe7uxe3o-uxe0-decisuxe3o}
 Em alta dimensão, regularizamos para aprender com os dados disponíveis.
 Depois do ajuste, ainda precisamos responder:
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
 Etapa & Pergunta \\
@@ -628,14 +609,13 @@ Avaliar & Como o procedimento funciona em dados novos? \\
 Interpretar & Como o modelo produz suas predições? \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 \textbf{Bom ajuste, boa decisão e boa explicação são propriedades
 diferentes.}
 \end{frame}
 
 \begin{frame}{Probabilidade, cutoff e regra de Bayes}
-\protect\phantomsection\label{probabilidade-cutoff-e-regra-de-bayes}
+\phantomsection\label{probabilidade-cutoff-e-regra-de-bayes}
 Na classificação binária, defina
 \(\eta(\mathbf x)=P(Y=1\mid\mathbf X=\mathbf x)\).
 
@@ -661,7 +641,7 @@ R_{\mathrm{Bayes}}=\mathbb E[\min\{\eta(\mathbf X),1-\eta(\mathbf X)\}].
 \end{frame}
 
 \begin{frame}{Custos diferentes produzem decisões diferentes}
-\protect\phantomsection\label{custos-diferentes-produzem-decisuxf5es-diferentes}
+\phantomsection\label{custos-diferentes-produzem-decisuxf5es-diferentes}
 Sejam \(C_{FP}\) o custo do falso positivo e \(C_{FN}\) o custo do falso
 negativo. Acertos têm custo zero.
 
@@ -685,8 +665,7 @@ especialmente após reamostragem ou ponderação de classes.
 \end{frame}
 
 \begin{frame}{Matriz de confusão e perguntas das métricas}
-\protect\phantomsection\label{matriz-de-confusuxe3o-e-perguntas-das-muxe9tricas}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{matriz-de-confusuxe3o-e-perguntas-das-muxe9tricas}
 \begin{longtable}[]{@{}lrr@{}}
 \toprule\noalign{}
 Classe observada & Predito 1 & Predito 0 \\
@@ -696,9 +675,7 @@ Classe observada & Predito 1 & Predito 0 \\
 0 & Falso positivo (FP) & Verdadeiro negativo (VN) \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -719,7 +696,6 @@ Especificidade & \(VN/(VN+FP)\) & Quantos negativos reconhecemos? \\
 Precisão & \(VP/(VP+FP)\) & Quantos alertas estão corretos? \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 Reduzir o cutoff aumenta ou mantém a sensibilidade e reduz ou mantém a
 especificidade, no mesmo conjunto de escores. Precisão depende também da
@@ -727,7 +703,7 @@ prevalência.
 \end{frame}
 
 \begin{frame}{Desbalanceamento: acurácia pode esconder falhas}
-\protect\phantomsection\label{desbalanceamento-acuruxe1cia-pode-esconder-falhas}
+\phantomsection\label{desbalanceamento-acuruxe1cia-pode-esconder-falhas}
 Se apenas 2\% das observações pertencem à classe 1, prever sempre 0
 produz \textbf{98\% de acurácia}, mas \textbf{sensibilidade zero}.
 
@@ -751,10 +727,9 @@ representa automaticamente o custo real da decisão.}
 \end{frame}
 
 \begin{frame}{ROC, AUC e Precision--Recall}
-\protect\phantomsection\label{roc-auc-e-precisionrecall}
+\phantomsection\label{roc-auc-e-precisionrecall}
 Ao variar o cutoff, obtemos:
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
 Curva & Eixo horizontal & Eixo vertical \\
@@ -764,7 +739,6 @@ ROC & \(FPR=1-\text{especificidade}\) & \(TPR=\text{sensibilidade}\) \\
 Precision--Recall & Recall & Precisão \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 A AUC-ROC mede ordenação:
 
@@ -781,7 +755,7 @@ prevalência.
 \end{frame}
 
 \begin{frame}{As duas curvas do mesmo classificador}
-\protect\phantomsection\label{as-duas-curvas-do-mesmo-classificador}
+\phantomsection\label{as-duas-curvas-do-mesmo-classificador}
 \pandocbounded{\includegraphics[keepaspectratio]{aula_altas_dimensoes_est335_revisada_V2_files/figure-beamer/unnamed-chunk-2-1.png}}
 
 Escores simulados com 35\% de positivos. A linha horizontal em PR marca
@@ -790,8 +764,7 @@ escores sejam probabilidades calibradas.
 \end{frame}
 
 \begin{frame}{Três intervenções que precisam de validação}
-\protect\phantomsection\label{truxeas-intervenuxe7uxf5es-que-precisam-de-validauxe7uxe3o}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{truxeas-intervenuxe7uxf5es-que-precisam-de-validauxe7uxe3o}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -813,7 +786,6 @@ custos \\
 Decisão final & Conversão do escore em ação & Alteração do cutoff \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 Reamostrar não equivale a mudar apenas o cutoff. Pode alterar o modelo e
 a interpretação de suas probabilidades.
@@ -825,7 +797,7 @@ sua distribuição para a avaliação final.
 \end{frame}
 
 \begin{frame}{Combinação de classificadores}
-\protect\phantomsection\label{combinauxe7uxe3o-de-classificadores}
+\phantomsection\label{combinauxe7uxe3o-de-classificadores}
 \textbf{Hard voting:} combinar as classes previstas por maioria, com
 regra de desempate definida.
 
@@ -850,7 +822,7 @@ assimétricos, aplicar a regra de decisão correspondente.
 \end{frame}
 
 \begin{frame}{Interpretar em alta dimensão}
-\protect\phantomsection\label{interpretar-em-alta-dimensuxe3o}
+\phantomsection\label{interpretar-em-alta-dimensuxe3o}
 \textbf{Interpretação global:} descrever o comportamento geral do
 modelo.
 
@@ -875,7 +847,7 @@ especificada.
 \end{frame}
 
 \begin{frame}{PDP: comportamento médio do modelo}
-\protect\phantomsection\label{pdp-comportamento-muxe9dio-do-modelo}
+\phantomsection\label{pdp-comportamento-muxe9dio-do-modelo}
 Para estudar a entrada \(X_j\), substituímos seu valor por \(t\) em
 todas as observações e calculamos a média das predições:
 
@@ -895,7 +867,7 @@ nos dados.
 \end{frame}
 
 \begin{frame}{ICE: comportamento por observação}
-\protect\phantomsection\label{ice-comportamento-por-observauxe7uxe3o}
+\phantomsection\label{ice-comportamento-por-observauxe7uxe3o}
 Em vez de calcular primeiro a média, traçamos uma curva para cada
 observação:
 
@@ -917,7 +889,7 @@ alteramos uma entrada e mantemos as correlacionadas fixas.}
 \end{frame}
 
 \begin{frame}{A média pode esconder heterogeneidade}
-\protect\phantomsection\label{a-muxe9dia-pode-esconder-heterogeneidade}
+\phantomsection\label{a-muxe9dia-pode-esconder-heterogeneidade}
 \pandocbounded{\includegraphics[keepaspectratio]{aula_altas_dimensoes_est335_revisada_V2_files/figure-beamer/unnamed-chunk-3-1.png}}
 
 Modelo ilustrativo \(\hat g(x_1,x_2)=x_1x_2\), sem ajuste a dados. O PDP
@@ -926,7 +898,7 @@ horizontal esconde a interação: o sentido da variação depende de
 \end{frame}
 
 \begin{frame}{LIME: aproximação local da predição}
-\protect\phantomsection\label{lime-aproximauxe7uxe3o-local-da-prediuxe7uxe3o}
+\phantomsection\label{lime-aproximauxe7uxe3o-local-da-prediuxe7uxe3o}
 Para explicar a saída em \(\mathbf x^*\), o LIME:
 
 \begin{enumerate}
@@ -953,7 +925,7 @@ representação utilizada.
 \end{frame}
 
 \begin{frame}{Redundância e explicações pouco confiáveis}
-\protect\phantomsection\label{redunduxe2ncia-e-explicauxe7uxf5es-pouco-confiuxe1veis}
+\phantomsection\label{redunduxe2ncia-e-explicauxe7uxf5es-pouco-confiuxe1veis}
 Imagine entradas quase equivalentes, como duas medições do mesmo sensor.
 
 \textbf{PDP e ICE:} variar uma mantendo a outra fixa pode gerar
@@ -972,8 +944,7 @@ amostra.
 \end{frame}
 
 \begin{frame}{Síntese integrada}
-\protect\phantomsection\label{suxedntese-integrada}
-{\def\LTcaptype{none} % do not increment counter
+\phantomsection\label{suxedntese-integrada}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
@@ -992,7 +963,6 @@ Avaliar & Que métricas representam o objetivo em dados novos? \\
 Interpretar & A explicação é fiel e usa combinações plausíveis? \\
 \bottomrule\noalign{}
 \end{longtable}
-}
 
 \textbf{Esparsidade e redundância afetam todo o processo:} a estimação,
 a estabilidade das variáveis selecionadas e a confiabilidade das
@@ -1003,7 +973,7 @@ compatíveis com o que os dados permitem concluir.
 \end{frame}
 
 \begin{frame}{Referências}
-\protect\phantomsection\label{referuxeancias}
+\phantomsection\label{referuxeancias}
 \begin{itemize}
 \tightlist
 \item
