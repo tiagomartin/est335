@@ -7010,7 +7010,7 @@
     "href": "aulas/aprendizado_nao_supervisionado/analise_agrupamento/agrupamento.html#variabilidade-dentro-de-um-grupo",
     "title": "Parte III : Aprendizado não supervisionado",
     "section": "Variabilidade dentro de um grupo",
-    "text": "Variabilidade dentro de um grupo\nConsidere um grupo\n\\[\nC_k\n\\]\nCada observação possui uma distância até o centróide\n\\[\n\\mu_k\n\\]\nEssas distâncias medem o espalhamento interno do grupo.\nQuanto menores forem essas distâncias, mais compacto será o agrupamento."
+    "text": "Variabilidade dentro de um grupo\nConsidere um grupo \\(C_k\\).\nCada observação possui uma distância até o centróide \\(\\mu_k\\).\nEssas distâncias medem o espalhamento interno do grupo.\nQuanto menores forem essas distâncias, mais compacto será o agrupamento."
   },
   {
     "objectID": "aulas/aprendizado_nao_supervisionado/analise_agrupamento/agrupamento.html#soma-dos-quadrados-intra-grupos",
