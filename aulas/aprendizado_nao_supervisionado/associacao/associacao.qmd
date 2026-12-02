@@ -1,5 +1,5 @@
 ---
-title: "Parte III : Aprendizado não supervisionado"
+title: "Parte II : Aprendizado não supervisionado"
 subtitle: "<span class='custom-subtitle'>Regras de Associação</span>"
 format: 
   revealjs:
@@ -2923,9 +2923,9 @@ Ao contrário do Apriori, o FP-Growth **não gera conjuntos candidatos**. Os pad
 :::
 
 
----
+<!-- --- -->
 
-![](/images/aprendNsuper/assoc23.png){width=100%}
+<!-- ![](/images/aprendNsuper/assoc23.png){width=100%} -->
 
 
 
