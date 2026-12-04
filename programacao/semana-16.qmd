@@ -2,7 +2,7 @@
 title: "Semana 16"
 format:
   html:
-    theme: cosmo
+    fontsize: 1.2em
     include-in-header:
       text: |
         <style>
@@ -51,35 +51,67 @@ format:
 
 ::: {.list-group .aulas-list}
 
+## Slides
 
-## Script de análise de dados
+::: {.list-group .aulas-list}
+
+::: {.list-group-item .d-flex .justify-content-between .align-items-center}
+
+<div>
+  <span class="fw-bold">{{< fa file-powerpoint size=lg >}} Sistemas de recomendação </span>
+</div>
+
+<div class="d-flex align-items-center gap-3">
+
+[Ver slides](/aulas/aprendizado_nao_supervisionado/red_dimens_mud_repres/red_dimens_mud_repres.html#/title-slide){.btn .btn-est304-main .btn-sm}
+<!-- [PDF](/aulas/analise_discr/discriminante.pdf){.btn .btn-est304-outline .btn-sm} -->
+
+</div>
+:::
+
+## Material Complementar
 
 
 ::: {.list-group-item .d-flex .justify-content-between .align-items-center}
-<span class="fw-bold">
-{{< fa brands r-project size=lg >}}  Classificação Antifraude em Seguros Automotivos usando LDA e QDA
-</span>
 
-<span>
-[Ver análise](/analise_dados/seguradora.html){.btn .btn-est304-main .btn-sm}
-[PDF](/analise_dados/seguradora.pdf){.btn .btn-est304-outline .btn-sm}
-</span>
+<div>
+  <span class="fw-bold">{{< fa folder size=lg >}} Sistemas de Recomendação </span>
+</div>
+
+<div class="d-flex align-items-center gap-3">
+
+[Ver material](/material_complementar/material_complementar_a5_sistemas_recomendacao.html){.btn .btn-est304-main .btn-sm}
+
+</div>
+
 :::
 
 
-## Projeto: Análise Discriminante
 
+## Atividade Avaliativa - A5
 
 ::: {.list-group-item .d-flex .justify-content-between .align-items-center}
-<span class="fw-bold">
-{{< fa list-check size=lg >}}  Análise Discriminante em Detecção de Risco de Crédito
-</span>
 
-<span>
-[Ver projeto](/projeto/ad/ad.html){.btn .btn-est304-main .btn-sm}
-[PDF](/projeto/ad/ad.pdf){.btn .btn-est304-outline .btn-sm}
-</span>
+<div>
+  <span class="fw-bold">{{< fa list-check size=lg >}} A5 — Sistemas de Recomendação </span>
+</div>
+
+<div class="d-flex align-items-center gap-3">
+
+[Ver atividade](/atividades/atividade_a5_sistemas_recomendacao_resumida.html){.btn .btn-est304-main .btn-sm}
+
+</div>
+
+:::
+
+::: {.callout-important}
+## Informações da atividade
+
+**Valor:** 20 pontos  
+**Liberação:** 07/12/2026  
+**Entrega:** 16/12/2026  
+
+Entrega via [Moodle](https://moodlepresencial.ufop.br/login/index.php)
 :::
 
 :::
-

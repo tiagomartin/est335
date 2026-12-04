@@ -1,0 +1,64 @@
+---
+title: "A5 – Sistemas de Recomendação"
+subtitle: "EST335 – Métodos Estatísticos para Machine Learning"
+lang: pt-BR
+format:
+  html:
+    toc: true
+    number-sections: true
+    code-fold: true
+---
+
+::: {.callout-important}
+## Informações da atividade
+
+- **Valor:** 20 pontos
+- **Liberação:** 07/12/2026
+- **Entrega:** 16/12/2026
+:::
+
+
+## Objetivo
+
+Construir e comparar sistemas de recomendação de filmes, interpretando as previsões e as listas de recomendações produzidas pela filtragem colaborativa baseada em usuários (UBCF), baseada em itens (IBCF) e pela fatoração de matrizes (FunkSVD).
+
+## 1. Dados e preparação (4 pontos)
+
+Utilize a base `MovieLense` do pacote `recommenderlab`, mantendo usuários com pelo menos 20 avaliações. Informe as dimensões, a esparsidade e apresente um gráfico da distribuição das notas, interpretando-o.
+
+Separe 20% dos usuários para teste e 25% dos restantes para validação. Para cada usuário de validação e teste, sorteie 10 notas conhecidas; oculte as demais para avaliação. Use as mesmas partições e perfis em todos os métodos. Ajuste os modelos no treinamento, selecione parâmetros na validação e reajuste com treinamento e validação antes do teste. Não utilize notas ocultas para gerar recomendações nem substitua ausências por zero.
+
+## 2. Filtragem colaborativa na prática (4 pontos)
+
+Considere a matriz didática abaixo:
+
+| Usuário | Filme 1 | Filme 2 | Filme 3 | Filme 4 | Filme 5 |
+|:--|--:|--:|--:|--:|--:|
+| A | 5 | 2 | 4 | NA | NA |
+| B | 5 | 1 | 4 | 5 | 2 |
+| C | 4 | 2 | 5 | 4 | 1 |
+| D | 1 | 5 | 2 | 1 | 5 |
+| E | 3 | 4 | 2 | 2 | 4 |
+
+Preveja a nota de A para o Filme 4 por UBCF e IBCF. Utilize similaridade cosseno sem centralização, calculada apenas sobre avaliações em comum (mínimo de duas), e média ponderada com os dois vizinhos de maior similaridade positiva. Em UBCF, compare A com os demais usuários; em IBCF, compare o Filme 4 com os filmes já avaliados por A. Resolva empates pela ordem da tabela.
+
+Apresente as similaridades, os vizinhos escolhidos e os cálculos das duas previsões (em R ou manualmente). Explique por que os métodos podem produzir notas diferentes e se recomendaria o filme considerando nota prevista mínima de 4.
+
+## 3. Construção dos recomendadores (6 pontos)
+
+Na base `MovieLense`, ajuste os seguintes modelos:
+
+- UBCF e IBCF: utilize cosseno com centralização e compare dois tamanhos de vizinhança para cada método.
+- FunkSVD (por exemplo, `SVDF` do `recommenderlab`, se disponível): compare duas dimensões latentes, mantendo os demais parâmetros fixos.
+
+Selecione a configuração de cada método pela menor RMSE na validação. Utilize a média global das notas de treinamento como referência e como fallback para previsões indisponíveis; informe a cobertura antes do fallback. Apresente uma única tabela de validação e interprete os resultados. Construa também um ranking não personalizado pelo número de avaliações relevantes no treinamento, para servir de referência às listas personalizadas.
+
+## 4. Avaliação e interpretação (6 pontos)
+
+No teste final, compare os métodos por RMSE (notas ocultas), Precision@5 e Recall@5 (listas de recomendação), incluindo os referenciais nas métricas correspondentes. Considere relevante uma nota de pelo menos 4. Restrinja os candidatos aos itens observados no treinamento final e ainda não conhecidos pelo usuário; avalie notas ocultas elegíveis e informe exclusões. Calcule precisão e recall por usuário e apresente suas médias; use denominador 5 para precisão e exclua do recall usuários sem itens relevantes ocultos elegíveis, informando quantos. Itens não avaliados não são relevâncias confirmadas.
+
+Apresente uma tabela de resultados e as listas Top-5 dos três métodos personalizados para um mesmo usuário de teste, acompanhadas de seu histórico conhecido. Indique previsões por fallback, quando houver, e utilize um critério comum de desempate.
+
+Interprete as diferenças entre as listas e justifique qual método adotaria na plataforma, considerando tanto a previsão de notas quanto a recomendação de itens relevantes.
+
+

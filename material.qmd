@@ -107,4 +107,24 @@ Aplicação prática em **R** para investigação de estruturas multivariadas, i
 
 :::
 
+
+
+::: {.list-group-item .d-flex .justify-content-between .align-items-center}
+
+<div>
+
+### Sistemas de Recomendação
+
+Aplicação prática em **R**, com `recommenderlab`, utilizando avaliações simuladas de livros. Aborda modelos de referência, recomendação por popularidade, **filtragem colaborativa baseada em usuários (UBCF) e em itens (IBCF)** e fatoração de matrizes (FunkSVD). Inclui exemplos numéricos de similaridade e previsão de avaliações, seleção de vizinhos e hiperparâmetros por validação, comparação por RMSE, Precision@5 e Recall@5 e interpretação de recomendações personalizadas.
+
+</div>
+
+<div>
+
+[Ver material](material_complementar/material_complementar_a5_sistemas_recomendacao.qmd){.btn .btn-est335-main .btn-sm}
+
+</div>
+
+:::
+
 :::

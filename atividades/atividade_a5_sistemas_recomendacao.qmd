@@ -1,0 +1,100 @@
+---
+title: "A5 – Sistemas de Recomendação"
+subtitle: "EST335 – Métodos Estatísticos para Machine Learning"
+lang: pt-BR
+format:
+  html:
+    toc: true
+    number-sections: true
+    code-fold: true
+---
+
+
+
+::: {.callout-important}
+## Informações da atividade
+
+- **Valor:** 20 pontos
+- **Liberação:** 07/12/2026
+- **Entrega:** 16/12/2026
+:::
+
+## Contextualização
+
+Uma plataforma de filmes deseja recomendar títulos ainda não avaliados por seus usuários. Sua tarefa é construir e comparar sistemas de recomendação a partir de avaliações explícitas, investigando a qualidade preditiva e a qualidade das listas recomendadas. Não basta ajustar algoritmos: é necessário justificar as escolhas e interpretar os resultados.
+
+## Dados e protocolo
+
+Utilize a base `MovieLense` do pacote R `recommenderlab`. Considere usuários com pelo menos 20 avaliações, preservando todos os itens. Valores ausentes representam avaliações desconhecidas, não notas zero. Informe a dimensão resultante e a semente utilizada.
+
+Separe aleatoriamente 20% dos usuários para teste final e, dos restantes, 25% para validação. Para cada usuário de validação e teste, sorteie 10 avaliações conhecidas para formar seu perfil; as demais serão ocultadas para avaliação. Utilize os mesmos perfis e partições para todos os métodos. Ajuste os modelos exclusivamente com usuários de treinamento; escolha hiperparâmetros pela validação. Após a seleção, reajuste com treinamento e validação completos, sem usar as avaliações ocultas de teste. Não consulte o teste para escolher modelos. Defina relevância como nota >= 4 e avalie listas de 5 e 10 itens. Considere como universo de candidatos os itens observados no treinamento final, excluindo os itens conhecidos do usuário. Relate itens de teste fora desse universo e a proporção de previsões disponíveis.
+
+## Parte I – Diagnóstico dos dados (3 pontos)
+
+- Descreva dimensões, esparsidade e distribuição das notas, da quantidade de avaliações por usuário e por item.
+- Apresente gráficos e discuta popularidade, viés de exposição e o significado dos valores ausentes.
+- Documente as partições e o protocolo de avaliação, justificando por que não se deve preencher ausências com zero.
+
+## Parte II – Modelos de referência (2 pontos)
+
+Construa um recomendador não personalizado por popularidade (número de avaliações relevantes no treinamento) e um preditor de notas pela média global de treinamento. Explique por que os dois referenciais cumprem papéis distintos. Compare a personalização dos métodos seguintes com esses referenciais nas métricas correspondentes.
+
+## Parte III – Filtragem colaborativa baseada em usuários (4 pontos)
+
+### III.1 – Compreensão do mecanismo (2 pontos)
+
+Utilize a seguinte matriz didática, independente da base MovieLense. As notas ausentes são representadas por `NA`.
+
+| Usuário | Filme 1 | Filme 2 | Filme 3 | Filme 4 | Filme 5 |
+|:--------|--------:|--------:|--------:|--------:|--------:|
+| A | 5 | 2 | 4 | NA | NA |
+| B | 5 | 1 | 4 | 5 | 2 |
+| C | 4 | 2 | 5 | 4 | 1 |
+| D | 1 | 5 | 2 | 1 | 5 |
+| E | 3 | 4 | 2 | 2 | 4 |
+
+O objetivo é prever as notas de A para os filmes 4 e 5. Utilize esta mesma matriz na Parte IV.
+
+- Calcule a matriz de similaridade cosseno entre usuários, utilizando somente avaliações em comum, sem centralização e com pelo menos duas observações em comum. Apresente manualmente o cálculo de pelo menos duas similaridades envolvendo A e confirme os resultados em R.
+- Para cada filme desconhecido, selecione os dois usuários mais similares a A que tenham avaliado o filme e apresentem similaridade positiva. Exclua o próprio A. Calcule manualmente a previsão pela média ponderada das notas dos vizinhos e confira em R.
+- Apresente a ordenação dos filmes 4 e 5 e indique quais seriam recomendados se a plataforma exigisse nota prevista de pelo menos 4.
+- Discuta o efeito da centralização das notas e da pequena quantidade de avaliações em comum. Compare a similaridade cosseno com a correlação de Pearson para A e pelo menos dois outros usuários.
+
+### III.2 – Aplicação à base MovieLense (2 pontos)
+
+- Ajuste UBCF com pelo menos duas medidas de similaridade (cosseno e Pearson) e três números de vizinhos, formando pelo menos seis configurações. Utilize centralização das notas e documente os parâmetros efetivamente utilizados.
+- Apresente RMSE e cobertura original na validação para todas as configurações. Selecione a configuração pela RMSE com fallback, conforme a Parte VI.
+- Interprete o efeito do número de vizinhos e da medida de similaridade. Discuta casos de baixa sobreposição de avaliações.
+
+## Parte IV – Filtragem colaborativa baseada em itens (3 pontos)
+
+### IV.1 – Compreensão do mecanismo (1,5 ponto)
+
+Retome exatamente a matriz didática da Parte III, mas agora compare as colunas (filmes), em vez das linhas (usuários).
+
+- Calcule a matriz de similaridade cosseno entre filmes, sem centralização, considerando somente usuários que avaliaram ambos os filmes e exigindo pelo menos duas avaliações em comum. Apresente manualmente pelo menos duas similaridades entre um filme desconhecido e um filme já avaliado por A. Confirme em R.
+- Para cada filme desconhecido, selecione até dois filmes já avaliados por A com as maiores similaridades positivas. Calcule manualmente e em R as previsões pela média ponderada das notas de A nesses filmes.
+- Apresente uma tabela com as previsões UBCF e IBCF para os filmes 4 e 5, as respectivas ordenações e as recomendações pelo limiar 4. Explique eventuais diferenças, mesmo que as ordenações coincidam. Não trate as previsões como notas observadas.
+- Explique por que a similaridade entre filmes neste método é comportamental e não baseada em gênero, elenco ou sinopse. Discuta as limitações do cosseno sem centralização.
+
+### IV.2 – Aplicação à base MovieLense (1,5 ponto)
+
+- Ajuste IBCF com centralização, pelo menos três tamanhos de vizinhança de itens e duas medidas de similaridade (cosseno e Pearson), totalizando pelo menos seis configurações. Documente os parâmetros e a convenção de vizinhança do pacote.
+- Apresente RMSE e cobertura original na validação e selecione a configuração pela mesma regra utilizada em UBCF.
+- Compare os dois métodos quanto à qualidade das previsões, à disponibilidade de vizinhos e à cobertura. Os cálculos didáticos das Partes III e IV não precisam reproduzir exatamente as previsões do pacote, que possui convenções próprias de normalização e seleção de vizinhos.
+
+Em ambas as partes, resolva empates de similaridade pela ordem original dos usuários ou filmes e informe quando não for possível prever uma nota. Não substitua notas ausentes por zero.
+
+## Parte V – Fatoração de matrizes (4 pontos)
+
+Ajuste FunkSVD, utilizando uma implementação de fatoração por gradiente estocástico (ou a implementação `SVDF` do `recommenderlab`, se disponível). Compare pelo menos três dimensões latentes e dois valores de regularização. Descreva a função objetivo, o papel dos fatores latentes e a possibilidade de sobreajuste. Se utilizar uma implementação própria, documente a atualização dos parâmetros e a estimação dos fatores dos novos usuários a partir das notas conhecidas.
+
+## Parte VI – Avaliação final e síntese (4 pontos)
+
+- Selecione configurações pela RMSE de validação, informando cobertura; para tornar a comparação justa, use a média global de treinamento como fallback para previsões ausentes, relatando a cobertura original.
+- Compare no teste RMSE e MAE para notas ocultas elegíveis, além de Precision@5, Recall@5, Precision@10 e Recall@10 para listas. Use média por usuário; para recall, exclua usuários sem itens relevantes ocultos elegíveis e informe quantos foram excluídos. Para precisão, use denominador K (posições não preenchidas contam como não relevantes). Itens não avaliados não são relevâncias confirmadas; discuta essa limitação.
+- Apresente uma tabela comparativa e gráficos das métricas. Para os mesmos dois usuários de teste anonimizados, apresente o histórico conhecido e as listas Top-5 de UBCF, IBCF e FunkSVD, com notas previstas e indicação de fallback quando utilizado. Identifique filmes comuns e exclusivos das listas, compare as posições e explique as diferenças à luz do histórico e do mecanismo de cada método. Não utilize notas ocultas na geração das listas. Defina um critério determinístico de desempate, comum aos métodos.
+- Discuta diferenças entre prever notas e ordenar itens, esparsidade, cold start, popularidade e custo computacional. Recomende um método para a plataforma, justificando sua escolha com evidências.
+
+
+

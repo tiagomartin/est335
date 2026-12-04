@@ -1,0 +1,457 @@
+---
+title: "Aplicação prática: Sistemas de recomendação"
+subtitle: "Material complementar - A5"
+lang: pt-BR
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: false
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Objetivo
+
+Este material utiliza dados simulados de preferências por livros. O objetivo é compreender o protocolo de avaliação e os mecanismos de UBCF, IBCF e FunkSVD.
+
+## Estudo de caso: uma livraria digital
+
+Imagine uma livraria que possui 60 títulos e deseja recomendar cinco livros a cada cliente. Cada avaliação varia de 1 a 5 estrelas. O problema não é simplesmente identificar os livros mais vendidos, mas descobrir quais livros têm maior chance de agradar a cada leitor.
+
+Há duas perguntas distintas: **qual nota o leitor atribuiria a um livro?** e **quais livros devem ocupar as primeiras posições da lista?** Um modelo pode responder bem à primeira e mal à segunda.
+
+### Um exemplo pequeno
+
+```{r}
+mini <- rbind(A=c(5,4,NA,NA), B=c(5,4,5,2), C=c(4,5,4,1), D=c(1,2,1,5))
+colnames(mini) <- c("Livro 1","Livro 2","Livro 3","Livro 4")
+knitr::kable(mini)
+```
+
+A avaliou bem os livros 1 e 2. B e C apresentam comportamento semelhante e avaliaram bem o livro 3. D apresenta preferências opostas. Portanto, o livro 3 é uma recomendação plausível para A, enquanto o livro 4 parece menos adequado. Não sabemos se A realmente gostará do livro 3: trata-se de uma inferência, não de uma observação.
+
+O exemplo também mostra por que não devemos substituir NA por zero: A não declarou que detesta os livros 3 e 4.
+
+## Matriz usuário-item
+
+Seja $R=(r_{ui})$ a matriz de avaliações e $\Omega$ o conjunto de posições observadas. Ausência de avaliação não significa rejeição. A esparsidade é $1-|\Omega|/(nm)$.
+
+```{r}
+# install.packages("recommenderlab")
+library(recommenderlab)
+set.seed(335)
+n <- 120; m <- 60
+P <- matrix(rnorm(n*3), n, 3)
+Q <- matrix(rnorm(m*3), m, 3)
+R <- 3 + P %*% t(Q)/2 + matrix(rnorm(n*m, sd=.5), nrow=n, ncol=m)
+R <- round(R)
+R[R < 1] <- 1
+R[R > 5] <- 5
+stopifnot(is.matrix(R), identical(dim(R), c(as.integer(n), as.integer(m))))
+dimnames(R) <- list(paste0("U",1:n), paste0("Livro",1:m))
+for (u in seq_len(n)) R[u, sample.int(m, 40)] <- NA
+mean(is.na(R))
+hist(rowMeans(R, na.rm=TRUE), main="Média por usuário", xlab="Nota média")
+barplot(colSums(!is.na(R)), main="Popularidade dos livros", names.arg=FALSE)
+```
+
+### Interpretando o diagnóstico
+
+```{r}
+knitr::kable(data.frame(Usuarios=nrow(R), Livros=ncol(R), Avaliacoes=sum(!is.na(R)), Esparsidade=mean(is.na(R))))
+barplot(table(R), xlab="Nota", ylab="Frequência", col="steelblue")
+```
+
+Cada leitor tem exatamente 20 avaliações observadas por construção; assim, 2.400 das 7.200 posições são conhecidas e a esparsidade é 66,7%. O histograma de médias indica se alguns leitores tendem a atribuir notas maiores que outros. O gráfico por livro mostra diferenças de exposição, não necessariamente de qualidade. Neste exemplo as ausências são sorteadas aleatoriamente; em plataformas reais, leitores escolhem o que consumir e avaliar, podendo gerar viés de seleção. A simulação não reproduz esse mecanismo.
+
+## Protocolo experimental
+
+O modelo aprende com usuários de treino. Para novos usuários, parte das notas é revelada e o restante serve como referência. Validação seleciona parâmetros; teste estima desempenho final.
+
+```{r}
+ids <- sample.int(n)
+tr <- R[ids[1:72],,drop=FALSE]
+va <- R[ids[73:96],,drop=FALSE]
+te <- R[ids[97:120],,drop=FALSE]
+mascarar <- function(x, k=8) {
+  known <- truth <- x
+  for(u in seq_len(nrow(x))) {
+    obs <- which(!is.na(x[u,]))
+    keep <- sample(obs,k)
+    known[u,setdiff(obs,keep)] <- NA
+    truth[u,keep] <- NA
+  }
+  list(known=known, truth=truth)
+}
+v <- mascarar(va); t <- mascarar(te)
+stopifnot(!any(!is.na(v$known) & !is.na(v$truth)))
+```
+
+### O que o sistema realmente conhece?
+
+```{r}
+u <- 1
+knitr::kable(data.frame(Livro=colnames(R), Conhecida=v$known[u,], Oculta=v$truth[u,])[!is.na(va[u,]),])
+```
+
+O usuário acima possui oito notas reveladas e doze ocultas. As primeiras simulam seu histórico disponível no momento da recomendação; as últimas representam respostas que o avaliador conhece, mas o algoritmo não pode consultar. Os 72 usuários de treino servem para aprender padrões; os 24 de validação permitem escolher configurações; os 24 de teste ficam reservados para a comparação final. Na A5 são reveladas dez notas, não oito.
+
+## Modelos de referência
+
+A média global prevê notas sem personalização. A popularidade ordena itens pelo número de avaliações relevantes.
+
+```{r}
+mu <- mean(tr, na.rm=TRUE)
+pop <- colSums(tr >= 4, na.rm=TRUE)
+head(sort(pop, decreasing=TRUE))
+```
+
+### Popularidade não é personalização
+
+```{r}
+knitr::kable(head(data.frame(Livro=names(sort(pop,decreasing=TRUE)), Avaliacoes_relevantes=as.numeric(sort(pop,decreasing=TRUE))),5))
+```
+
+O primeiro título da tabela seria prioritário para qualquer leitor que ainda não o avaliou. Isso é útil quando não há histórico, mas pode ignorar gostos específicos. Já a média global prevê a mesma nota para todos os pares usuário-livro: serve como referência para RMSE e MAE, não como uma ordenação informativa.
+
+## Filtragem colaborativa baseada em usuários (UBCF)
+
+A pergunta central é: **quais leitores têm gostos parecidos com os de A?** Usaremos a mesma matriz `mini` nas duas abordagens. As notas ausentes permanecem desconhecidas. Para tornar os cálculos transparentes, começamos com cosseno sem centralização e dois vizinhos positivos; depois discutimos a centralização e ajustamos os modelos reais.
+
+```{r}
+knitr::kable(mini)
+cos_sim <- function(x,y) {
+  ok <- is.finite(x) & is.finite(y)
+  if(sum(ok)<2) return(NA_real_)
+  den <- sqrt(sum(x[ok]^2)*sum(y[ok]^2))
+  if(den==0) return(NA_real_)
+  sum(x[ok]*y[ok])/den
+}
+mat_sim <- function(x) {
+  out <- outer(seq_len(nrow(x)),seq_len(nrow(x)),
+    Vectorize(function(i,j) cos_sim(x[i,],x[j,])))
+  dimnames(out) <- list(rownames(x),rownames(x))
+  out
+}
+Su <- mat_sim(mini)
+knitr::kable(Su,digits=3)
+knitr::kable(cor(t(mini),use="pairwise.complete.obs"),digits=3,
+             caption="Similaridade de Pearson entre leitores")
+```
+
+### Passo 1 — Calcular a similaridade
+
+A e B avaliaram em comum os livros 1 e 2. Logo,
+
+$$s(A,B)=\frac{5\cdot5+4\cdot4}{\sqrt{5^2+4^2}\sqrt{5^2+4^2}}=1.$$
+
+Para A e C, o numerador é 40 e o denominador 41, portanto $s(A,C)=40/41$. Para A e D, temos $13/\sqrt{205}$, aproximadamente 0,908. O cosseno de notas positivas pode ser alto mesmo para preferências opostas. Pearson, neste exemplo de apenas duas notas em comum, assume valores extremos de +1 ou -1: também não é evidência robusta. Em produção, examine a sobreposição e considere regularização da similaridade.
+
+### Passo 2 — Selecionar vizinhos e prever notas
+
+B e C são os dois vizinhos mais próximos de A pelo cosseno. Para o livro 3, B deu 5 e C deu 4; para o livro 4, deram 2 e 1. Usamos a média ponderada pelas similaridades:
+
+$$\hat r_{Ai}=\frac{\sum_{v\in N_i(A)}s_{Av}r_{vi}}{\sum_{v\in N_i(A)}s_{Av}}.$$
+
+$$\hat r_{A3}=\frac{5+(40/41)4}{1+40/41}=\frac{365}{81}\approx4,51.$$
+
+$$\hat r_{A4}=\frac{2+(40/41)1}{1+40/41}=\frac{122}{81}\approx1,51.$$
+
+```{r}
+prever_vizinhos <- function(s,r,k=2) {
+  j <- which(is.finite(s) & s>0 & is.finite(r))
+  j <- head(j[order(s[j],decreasing=TRUE)],k)
+  if(!length(j)) return(NA_real_)
+  weighted.mean(r[j],s[j])
+}
+pu_mini <- sapply(3:4,function(i) prever_vizinhos(Su["A",-1],mini[-1,i]))
+```
+
+**Decisão:** recomendar o livro 3 antes do livro 4. A evidência vem das notas atribuídas pelos leitores semelhantes, não do assunto dos livros.
+
+### Passo 3 — Por que centralizar?
+
+Um leitor generoso pode dar 4 a quase tudo, enquanto outro mais exigente reserva 4 para seus favoritos. Uma variante usa desvios em relação à média de cada leitor:
+
+$$\hat r_{ui}=\bar r_u+\frac{\sum_{v\in N_i(u)}s_{uv}(r_{vi}-\bar r_v)}{\sum_{v\in N_i(u)}|s_{uv}|}.$$
+
+Mantendo os pesos do exemplo apenas para ilustrar a centralização, as médias de A, B e C são 4,5, 4 e 3,5. A previsão do livro 3 torna-se $4,5+(1+ (40/41)0,5)/(1+40/41)\approx5,25$, limitada a 5 na escala original. Na prática, a similaridade também pode ser recalculada após a centralização.
+
+## Filtragem colaborativa baseada em itens (IBCF)
+
+Agora a pergunta é: **quais livros apresentam padrões de avaliação semelhantes aos livros que A já avaliou?** A base é exatamente a mesma, mas comparamos colunas em vez de linhas.
+
+```{r}
+Si <- mat_sim(t(mini))
+knitr::kable(Si,digits=3)
+knitr::kable(cor(mini,use="pairwise.complete.obs"),digits=3,
+             caption="Similaridade de Pearson entre livros")
+```
+
+### Passo 1 — Calcular a similaridade entre livros
+
+Os livros 1 e 3 foram avaliados conjuntamente por B, C e D. Ambos receberam o vetor (5,4,1), portanto seu cosseno é 1. Para os livros 2 e 3, os vetores são (4,5,2) e (5,4,1):
+
+$$s(2,3)=\frac{42}{\sqrt{45\cdot42}}\approx0,966.$$
+
+Não precisamos conhecer autor, gênero ou sinopse. A semelhança é comportamental. O livro 4 tem padrão distinto, com notas (2,1,5), mas ainda possui cosseno positivo com os demais porque as notas são positivas.
+
+### Passo 2 — Prever a nota usando o histórico do leitor
+
+Para cada livro desconhecido, selecionamos até dois livros semelhantes já avaliados por A. A previsão didática é
+
+$$\hat r_{ui}=\frac{\sum_{j\in N_u(i)}s_{ij}r_{uj}}{\sum_{j\in N_u(i)}s_{ij}}.$$
+
+Para o livro 3, a previsão é $(5+0,966\cdot4)/(1+0,966)\approx4,51$. Para o livro 4, as similaridades com os livros 1 e 2 são, respectivamente, $19/\sqrt{42\cdot30}$ e $23/\sqrt{45\cdot30}$. A previsão é aproximadamente 4,46.
+
+```{r}
+pi_mini <- sapply(3:4,function(i) prever_vizinhos(Si[i,1:2],mini["A",1:2]))
+```
+
+**Interpretação:** o livro 4 recebe uma nota relativamente alta porque o histórico de A contém somente notas altas e a média ponderada usa pesos positivos. Esse é um limite da versão simplificada sem centralização, não uma propriedade inevitável do IBCF. Uma variante centralizada prevê desvios em relação à média do usuário e pode usar similaridades negativas com denominador de valores absolutos. A implementação do pacote possui suas próprias convenções de vizinhança e normalização.
+
+## Comparação direta: UBCF versus IBCF
+
+```{r}
+comparacao_mini <- data.frame(Livro=colnames(mini)[3:4],UBCF=pu_mini,IBCF=pi_mini)
+knitr::kable(comparacao_mini,digits=3)
+barplot(t(as.matrix(comparacao_mini[,-1])),beside=TRUE,
+ names.arg=comparacao_mini$Livro,col=c("steelblue","darkorange"),
+ legend.text=c("UBCF","IBCF"),ylim=c(0,5.5),ylab="Nota prevista")
+for(met in c("UBCF","IBCF")) {
+  cat("\n",met,": ",paste(comparacao_mini$Livro[order(comparacao_mini[[met]],decreasing=TRUE)],collapse=" > "),"\n",sep="")
+}
+```
+
+Os dois métodos priorizam o livro 3 neste exemplo, mas discordam fortemente sobre o livro 4. Se a plataforma recomendar somente itens com previsão de pelo menos 4, UBCF oferece apenas o livro 3 e IBCF oferece ambos. Assim, mesmo quando a ordem coincide, a decisão pode mudar. Não temos as notas reais de A para concluir qual previsão é melhor.
+
+| Aspecto | UBCF | IBCF |
+|---|---|---|
+| Objeto comparado | Linhas: leitores | Colunas: livros |
+| Evidência | Notas de leitores vizinhos | Notas do próprio leitor em livros vizinhos |
+| Dificuldade | Pouca sobreposição entre leitores | Pouca sobreposição entre livros |
+| Custo | Similaridades entre usuários | Similaridades entre itens |
+
+### Aplicação à livraria simulada com recommenderlab
+
+A seguir, os modelos usam centralização e dez vizinhos inicialmente. Os cálculos manuais anteriores são exemplos didáticos, não uma reprodução exata do pacote. A seleção posterior compara cosseno e Pearson e três tamanhos de vizinhança, conforme o protocolo da A5.
+
+```{r}
+rr <- function(x) as(x,"realRatingMatrix")
+cf <- function(train, known, method, k, similarity) {
+  par <- if(method=="UBCF") list(nn=k, method=similarity, normalize="center") else list(k=k, method=similarity, normalize="center")
+  fit <- Recommender(rr(train), method=method, parameter=par)
+  as(predict(fit, rr(known), type="ratings"), "matrix")
+}
+p_u <- cf(tr,v$known,"UBCF",10,"cosine")
+p_i <- cf(tr,v$known,"IBCF",10,"cosine")
+```
+
+
+```{r}
+idx <- which(is.na(v$known[1,]))
+comp <- data.frame(Livro=colnames(R)[idx],UBCF=p_u[1,idx],IBCF=p_i[1,idx])
+for(met in c("UBCF","IBCF")) {
+  cat("\nRanking de validação:",met,"\n")
+  print(head(comp[order(comp[[met]],decreasing=TRUE,na.last=NA),],5))
+}
+```
+
+Compare os títulos comuns e exclusivos das duas listas. Uma nota ausente significa que o método não conseguiu produzir uma previsão, não que o leitor rejeitou o livro. Na avaliação final, usamos o mesmo fallback para ambos os métodos e relatamos a cobertura antes dele.
+
+## FunkSVD: fatores latentes
+
+Aproximamos as notas por $\mu+p_u^Tq_i$. A função objetivo considera somente avaliações observadas:
+
+$$\frac12\sum_{(u,i)\in\Omega}(r_{ui}-\mu-p_u^Tq_i)^2+\frac\lambda2\sum_{(u,i)\in\Omega}(\|p_u\|^2+\|q_i\|^2).$$
+
+A penalização acima é aplicada por interação. O gradiente estocástico atualiza os dois vetores usando seus valores anteriores. Para um novo usuário, mantemos os fatores dos itens fixos e estimamos seu vetor apenas com as notas conhecidas (ridge ponderada pelo número de notas).
+
+```{r}
+funk <- function(x, d=4, lambda=.05, eta=.01, epochs=40) {
+  mu <- mean(x,na.rm=TRUE)
+  p <- matrix(rnorm(nrow(x)*d,sd=.1),nrow(x),d)
+  q <- matrix(rnorm(ncol(x)*d,sd=.1),ncol(x),d)
+  obs <- which(!is.na(x),arr.ind=TRUE)
+  for(ep in seq_len(epochs)) for(j in sample.int(nrow(obs))) {
+    u <- obs[j,1]; i <- obs[j,2]
+    a <- p[u,]; b <- q[i,]; e <- x[u,i]-mu-sum(a*b)
+    p[u,] <- a+eta*(e*b-lambda*a)
+    q[i,] <- b+eta*(e*a-lambda*b)
+  }
+  list(mu=mu,q=q,lambda=lambda,seen=colSums(!is.na(x))>0)
+}
+pred_funk <- function(fit, known) {
+  out <- matrix(NA_real_,nrow(known),ncol(known),dimnames=dimnames(known))
+  for(u in seq_len(nrow(known))) {
+    i <- which(!is.na(known[u,]) & fit$seen)
+    if(!length(i)) next
+    q <- fit$q[i,,drop=FALSE]
+    a <- solve(crossprod(q)+diag(fit$lambda*length(i)+1e-8,ncol(q)),crossprod(q,known[u,i]-fit$mu))
+    out[u,fit$seen] <- fit$mu + fit$q[fit$seen,,drop=FALSE] %*% a
+  }
+  out
+}
+set.seed(42)
+f <- funk(tr)
+p_f <- pred_funk(f,v$known)
+```
+
+### O significado prático dos fatores latentes
+
+Imagine dois fatores hipotéticos associados a preferências por suspense e romance. Um leitor tem vetor $(1,2)$; dois livros têm vetores $(1,0)$ e $(0,1)$. Com média global 3, as notas previstas são 4 e 5, respectivamente. O segundo livro é priorizado. Na fatoração real, porém, os eixos são aprendidos das notas e não possuem necessariamente significado semântico identificável.
+
+```{r}
+plot(f$q[,1],f$q[,2],pch=19,col="steelblue",xlab="Fator 1",ylab="Fator 2",main="Representação latente dos livros")
+```
+
+Livros próximos possuem representações semelhantes nos dois fatores exibidos, mas podem diferir nos demais. Aumentar a dimensão permite representar padrões mais complexos, também aumentando o risco de ajustar ruído. A regularização controla a magnitude dos fatores.
+
+## Avaliação de notas e listas
+
+RMSE penaliza erros grandes; MAE mede erro absoluto médio. Para listas, Precision@K é a fração das K posições que recupera itens relevantes ocultos; Recall@K é a fração dos relevantes ocultos elegíveis recuperada. Itens não avaliados não são negativos confirmados: as métricas são aproximações offline.
+
+```{r}
+avaliar <- function(pred, split, train, K=5) {
+  seen <- colSums(!is.na(train))>0
+  eligible <- !is.na(split$truth) & matrix(seen,nrow(pred),ncol(pred),byrow=TRUE)
+  coverage <- mean(is.finite(pred[eligible]))
+  pred[!is.finite(pred)] <- mean(train,na.rm=TRUE)
+  pred <- pmin(pmax(pred,1),5)
+  err <- pred[eligible]-split$truth[eligible]
+  prec <- rec <- rep(NA_real_,nrow(pred))
+  for(u in seq_len(nrow(pred))) {
+    cand <- which(seen & is.na(split$known[u,]))
+    top <- head(cand[order(pred[u,cand],decreasing=TRUE)],K)
+    rel <- which(seen & !is.na(split$truth[u,]) & split$truth[u,]>=4)
+    hit <- sum(top %in% rel)
+    prec[u] <- hit/K
+    if(length(rel)) rec[u] <- hit/length(rel)
+  }
+  c(RMSE=sqrt(mean(err^2)),MAE=mean(abs(err)),Cobertura=coverage,
+    Precision=mean(prec),Recall=mean(rec,na.rm=TRUE),SemRelevantes=sum(is.na(rec)))
+}
+rbind(UBCF=avaliar(p_u,v,tr),IBCF=avaliar(p_i,v,tr),FunkSVD=avaliar(p_f,v,tr))
+```
+
+Para popularidade, use a mesma lógica de ordenação de candidatos com os escores `pop`, sem interpretar esses escores como notas nem calcular RMSE sobre eles. Para a média global, calcule RMSE e MAE usando a mesma máscara elegível.
+
+### Exemplo numérico de avaliação
+
+Suponha notas ocultas 5, 4 e 2 e previsões 4, 4 e 4. O MAE é $(1+0+2)/3=1$ e o RMSE é $\sqrt{5/3}=1,291$. O erro de dois pontos recebe maior peso no RMSE.
+
+Se um usuário tem quatro livros relevantes ocultos e dois aparecem entre os cinco recomendados, Precision@5 = 2/5 = 40% e Recall@5 = 2/4 = 50%. A precisão responde quanto da lista foi útil; o recall responde quanto do interesse conhecido foi recuperado. Um livro sem nota pode ser interessante, mas não conta como acerto confirmado.
+
+### Leitura automática dos resultados de validação
+
+```{r}
+res_v <- rbind(UBCF=avaliar(p_u,v,tr),IBCF=avaliar(p_i,v,tr),FunkSVD=avaliar(p_f,v,tr))
+knitr::kable(res_v,digits=3)
+cat("Menor RMSE:",rownames(res_v)[which.min(res_v[,"RMSE"])],"\n")
+cat("Maior Precision@5:",rownames(res_v)[which.max(res_v[,"Precision"])],"\n")
+```
+
+Compare os vencedores nas duas métricas: se forem diferentes, a escolha depende do objetivo da livraria. Mesmo se coincidirem, isso não demonstra equivalência entre prever e ordenar. Cobertura de 0,80 significa que 20% das notas elegíveis precisaram do fallback pela média global. Um modelo com RMSE baixo e cobertura baixa pode depender excessivamente desse recurso.
+
+## Seleção de hiperparâmetros
+
+O exemplo abaixo mostra uma busca pequena para FunkSVD. Para UBCF e IBCF, substitua o ajuste por `cf()` e construa grades de vizinhança e similaridade. Não selecione parâmetros pelo teste.
+
+```{r}
+grade <- expand.grid(d=c(2,4,6),lambda=c(.03,.1))
+grade$RMSE <- vapply(seq_len(nrow(grade)),function(j){
+  set.seed(42)
+  mod <- funk(tr,d=grade$d[j],lambda=grade$lambda[j])
+  avaliar(pred_funk(mod,v$known),v,tr)[["RMSE"]]
+},numeric(1))
+grade
+best <- grade[which.min(grade$RMSE),]
+plot(grade$d,grade$RMSE,col=as.integer(factor(grade$lambda)),pch=19,xlab="Dimensão latente",ylab="RMSE de validação")
+```
+
+Após congelar as configurações de todos os métodos, reajuste com treino e validação completos. O trecho demonstra a avaliação final de um método; aplique o mesmo protocolo aos demais.
+
+```{r}
+final_train <- rbind(tr,va)
+set.seed(42)
+final_fit <- funk(final_train,d=best$d,lambda=best$lambda)
+final_pred <- pred_funk(final_fit,t$known)
+rbind(K5=avaliar(final_pred,t,final_train,5),K10=avaliar(final_pred,t,final_train,10))
+```
+
+### Comparação final dos três modelos e dos referenciais
+
+Para ilustrar a seleção de vizinhança, utilizamos uma grade pequena. Na A5, amplie-a conforme o enunciado.
+
+```{r}
+gcf <- expand.grid(k=c(5,10,20),similarity=c("cosine","pearson"),stringsAsFactors=FALSE)
+selecionar_cf <- function(method) {
+  g <- gcf
+  g$RMSE <- vapply(seq_len(nrow(g)),function(j) avaliar(cf(tr,v$known,method,g$k[j],g$similarity[j]),v,tr)["RMSE"],numeric(1))
+  g
+}
+gu <- selecionar_cf("UBCF"); gi <- selecionar_cf("IBCF")
+knitr::kable(gu,digits=3); knitr::kable(gi,digits=3)
+bu <- gu[which.min(gu$RMSE),]; bi <- gi[which.min(gi$RMSE),]
+# Configurações escolhidas exclusivamente na validação.
+pu <- cf(final_train,t$known,"UBCF",bu$k,bu$similarity)
+pi <- cf(final_train,t$known,"IBCF",bi$k,bi$similarity)
+pg <- matrix(mean(final_train,na.rm=TRUE),nrow(te),ncol(te),dimnames=dimnames(te))
+pp <- matrix(rep(colSums(final_train>=4,na.rm=TRUE),each=nrow(te)),nrow(te),dimnames=dimnames(te))
+# A popularidade usa escores de contagem, sem truncamento na escala de notas.
+rank_pop <- function(K) {
+  seen <- colSums(!is.na(final_train))>0
+  hits <- sapply(seq_len(nrow(te)),function(u){
+    cand <- which(seen & is.na(t$known[u,]))
+    top <- head(cand[order(pp[u,cand],decreasing=TRUE)],K)
+    rel <- which(seen & !is.na(t$truth[u,]) & t$truth[u,]>=4)
+    c(Precision=sum(top %in% rel)/K,Recall=if(length(rel)) sum(top %in% rel)/length(rel) else NA_real_)
+  })
+  c(RMSE=NA_real_,MAE=NA_real_,Cobertura=NA_real_,Precision=mean(hits[1,]),Recall=mean(hits[2,],na.rm=TRUE),SemRelevantes=sum(is.na(hits[2,])))
+}
+modelos <- list(UBCF=pu,IBCF=pi,FunkSVD=final_pred,Media=pg)
+resultado <- function(K) {
+  a <- do.call(rbind,lapply(modelos,avaliar,split=t,train=final_train,K=K))
+  a["Media",c("Precision","Recall","SemRelevantes")] <- NA
+  rbind(a,Popularidade=rank_pop(K))
+}
+r5 <- resultado(5); r10 <- resultado(10)
+knitr::kable(r5,digits=3,caption="Teste: K = 5")
+knitr::kable(r10,digits=3,caption="Teste: K = 10")
+barplot(t(r5[c("UBCF","IBCF","FunkSVD","Popularidade"),c("Precision","Recall")]),beside=TRUE,legend.text=TRUE,col=c("steelblue","darkorange"),ylim=c(0,1),ylab="Proporção")
+```
+
+As células NA dos referenciais são intencionais: popularidade não prevê notas e média global não oferece uma ordenação informativa. Ao comparar K=5 e K=10, o recall não diminui para listas aninhadas; a precisão pode aumentar ou diminuir. Uma lista maior também exige mais atenção do leitor.
+
+### Recomendações individuais: o produto final
+
+```{r}
+lista <- function(pred,u,K=5) {
+  cand <- which(colSums(!is.na(final_train))>0 & is.na(t$known[u,]))
+  score <- pred[u,cand]
+  score[!is.finite(score)] <- mean(final_train,na.rm=TRUE)
+  score <- pmin(pmax(score,1),5)
+  j <- head(order(score,decreasing=TRUE),K)
+  data.frame(Livro=colnames(te)[cand[j]],Nota_prevista=score[j])
+}
+for(u in 1:2) {
+  cat("\nLeitor",u,"\n")
+  print(lista(pu,u)); print(lista(pi,u)); print(lista(final_pred,u))
+}
+```
+
+As listas são construídas sem consultar as notas ocultas. Compare os títulos comuns e exclusivos entre os métodos e entre os dois leitores. Uma diferença entre listas pode refletir personalização; não prova, isoladamente, maior qualidade. Empates são resolvidos pela ordem original dos itens.
+
+### Como escrever a conclusão
+
+Um relatório deve relacionar evidência e decisão: identifique o menor RMSE, compare sua cobertura e verifique se o mesmo método recupera mais livros relevantes. Se popularidade tiver precisão semelhante, discuta se o custo adicional da personalização se justifica. Se um modelo apresentar baixa cobertura, proponha fallback e coleta de mais interações. Não escolha uma configuração novamente com base no teste: use-o para avaliar as configurações previamente selecionadas.
+
+**Exemplo hipotético:** se UBCF obtivesse RMSE 0,90 e FunkSVD 0,85, mas Precision@5 de 0,24 e 0,16, respectivamente, FunkSVD seria melhor para prever notas, enquanto UBCF recuperaria mais itens relevantes nas primeiras cinco posições. Esses números são fictícios e não representam a execução deste roteiro.
+
+## Interpretação crítica
+
+Uma RMSE menor não garante uma lista melhor. A popularidade pode ser competitiva, mas não é personalizada. UBCF sofre com pouca sobreposição; IBCF depende de interações suficientes por item; fatores latentes dependem da dimensão e regularização. Nenhum desses métodos resolve automaticamente o problema de novos itens sem interações. A avaliação por usuários retidos simula usuários novos com histórico parcial, não usuários sem histórico.
